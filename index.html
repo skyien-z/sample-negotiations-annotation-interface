@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Negotiation review</title>
+<style>
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+:root { color-scheme: light; --ink: #162f30; --muted: #526563; --green: #065c50; --line: #d8dfda; --mint: #deeee5 }
+body { margin: 0; background: #f8f9f5; color: var(--ink); font: 16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif }
+button, select, input { font: inherit; cursor: pointer; color: inherit }
+button { background: none; padding: 0; border: 0; display: flex; align-items: center; justify-content: center; gap: 9px }
+button:disabled { cursor: default; opacity: .6 }
+:focus-visible, label:has(:focus-visible) { outline: 3px solid #bb711e; outline-offset: 3px }
+h1, h2, p, blockquote, dl, dd { margin: 0 }
+h1, dialog h2 { font: normal clamp(31px,3vw,42px)/1.13 Georgia,serif; letter-spacing: -.033em }
+h1:focus { outline: none }
+header, .brand, .identity, #nav-head { display: flex; align-items: center; gap: 12px }
+.frame { max-width: 1480px; padding: 0 clamp(24px,3.4vw,60px); margin: auto }
+header { justify-content: space-between; border-bottom: 1px solid var(--line); padding: 16px 0; font-size: 15px }
+.brand { gap: 9px; color: var(--green); font-weight: 650; font-size: 16px }
+#case-name { color: var(--muted); border-left: 1px solid #bfcac5; padding-left: 18px; margin-left: 6px }
+#background, #download { color: var(--green); font-weight: 600; border: 1px solid #bccfc5; padding: 9px 14px; border-radius: 8px; font-size: 14px }
+#background:hover, #download:enabled:hover, #close:hover { background: var(--mint) }
+#shell { display: grid; grid-template-columns: 214px minmax(0,1fr); column-gap: clamp(24px,3vw,50px); align-items: start }
+nav { position: sticky; top: 0; padding: 32px 20px 22px 0; border-right: 1px solid var(--line); min-height: calc(100vh - 76px) }
+#nav-head { justify-content: space-between; font-size: 14px; font-weight: 600; margin: 0 7px }
+#count { font-size: 13px; color: var(--muted); font-weight: 500 }
+progress { width: calc(100% - 14px); height: 4px; display: block; appearance: none; background: #e2e7e2; border: 0; border-radius: 3px; overflow: hidden; margin: 10px 7px 22px }
+progress::-webkit-progress-bar { background: #e2e7e2 }
+progress::-webkit-progress-value { background: #127665 }
+progress::-moz-progress-bar { background: #127665 }
+#tabs { display: grid; gap: 5px }
+#tabs small { margin: 2px 0 0; font-size: 12px; font-weight: 400 }
+#overview-tab { width: 100%; margin-bottom: 24px }
+#tabs button, #overview-tab { min-height: 44px; border-radius: 8px; color: #334c48; font-size: 14px; justify-content: start; text-align: left; padding: 10px; gap: 10px }
+nav button:hover { background: #e9efea }
+nav button[aria-current] { font-weight: 650; color: #064e43; background: var(--mint) }
+.step { flex: none; display: grid; place-items: center; border-radius: 50%; border: 1px solid #acbfb5; height: 21px; width: 21px; font-size: 12px }
+[aria-current] .step, .done .step { background: var(--green); color: white; border-color: var(--green) }
+#download { margin-top: 28px; width: 100%; min-height: 44px }
+#mobile { display: none }
+#status { color: var(--muted); font-size: 13px; margin-top: 10px; padding: 0 3px }
+#note-panel { border: 0; margin: 12px 0 0 }
+#note-panel summary { padding: 2px 0; font-size: 14px }
+#notes { width: 100%; border: 1px solid #a6bdb4; border-radius: 6px; margin-top: 8px; padding: 9px; font: inherit; resize: vertical }
+main { padding: 30px 0 48px; min-width: 0 }
+.stage { color: var(--green); font-size: 14px; font-weight: 600; margin: 0 0 8px }
+#review-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-bottom: 8px }
+#review-head .stage { margin: 0 }
+#examples { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--green); font-weight: 600 }
+#examples button { width: 36px; height: 36px; background: white; border: 1px solid #bccfc5; border-radius: 8px; font-size: 18px }
+#examples button:disabled { opacity: .4 }
+#examples button:enabled:hover { background: var(--mint) }
+#contract-steps { display: flex; gap: 4px; padding: 4px; margin: 0 0 20px; border: 1px solid var(--line); background: white; border-radius: 10px; max-width: 650px }
+#contract-steps button { flex: 1; font-size: 14px; font-weight: 600; line-height: 1.25; min-height: 40px; color: #425854; border-radius: 6px; padding: 6px }
+#contract-steps button:hover { background: var(--mint) }
+#contract-steps button[aria-current] { background: var(--green); color: white }
+.extract-panel { margin: 17px 0; padding: 14px 18px; background: white; border: 1px solid var(--line); border-radius: 12px }
+.extract-panel h2 { color: var(--green); font-size: 15px }
+.extract-panel h2:not(:first-child) { padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--line) }
+.extract-panel blockquote { white-space: normal; margin-top: 5px }
+.extract-panel.clauses { background: #eef4ef; border-color: #ceded2 }
+.extract-panel.clauses blockquote { font: 17px/1.45 Georgia,serif }
+.full-text { font-size: 14px; font-weight: 600; color: var(--green); text-decoration: underline; text-underline-offset: 3px; min-height: 40px }
+#orientation { max-width: 1000px; display: grid; grid-template-columns: minmax(0,1fr) auto }
+#orientation > * { grid-column: 1 / -1 }
+#opening { grid-column: 1; grid-row: 2 }
+#orientation #start { grid-column: 2; grid-row: 2; align-self: center }
+.counsel { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 14px 0 0; font-size: 15px; color: #304845 }
+.counsel p { min-width: 0; text-wrap: pretty }
+.counsel strong { color: var(--green) }
+#orientation .counsel { background: #e8f1ea; border-radius: 8px; padding: 12px 16px; margin: 17px 0 4px }
+#review .counsel { margin-top: 10px }
+#overview, #timing { max-width: 94ch; margin-top: 12px; color: #304645; text-wrap: pretty }
+#overview p + p { margin-top: 10px }
+#settlement { margin-top: 18px }
+#origin { color: var(--muted); font-size: 13px; margin-top: 10px }
+#interests { margin-top: 16px }
+#interests > p { font-size: 14px; margin: -3px 0 10px }
+#client-issues { display: grid; grid-template-columns: 1fr 1fr; gap: 22px }
+#client-issues details { margin: 0 }
+#client-issues summary { padding: 8px 0; font-size: 14px; font-weight: 500 }
+#client-issues p { font-size: 14px; padding-left: 15px; border-left: 2px solid var(--line) }
+#history { margin: 18px 0 6px; border-block: 1px solid var(--line) }
+#history > div { display: grid; grid-template-columns: 145px 1fr; gap: 4px 18px; padding: 12px 0 }
+#history > div + div { border-top: 1px solid var(--line) }
+#history dt { margin: 0; color: var(--green); font-size: 14px }
+#history dd { font-size: 15px; color: #354f4c; text-wrap: pretty }
+#history strong { display: block; color: var(--ink); margin-bottom: 2px }
+#mandates { margin-top: 22px }
+#mandates > h2 { font: normal 25px/1.2 Georgia,serif; letter-spacing: -.02em }
+#mandates > p { color: var(--muted); font-size: 15px; margin: 5px 0 14px }
+#sides { display: grid; grid-template-columns: 1fr 1fr; gap: 18px }
+#sides:has(details[open]) { align-items: start }
+.side { display: flex; flex-direction: column; background: white; border: 1px solid var(--line); border-radius: 12px; padding: 17px 20px 0 }
+.side h3 { font-size: 18px; margin: 0; color: var(--green) }
+.side > p { font-size: 15px; margin: 10px 0 0; text-wrap: pretty }
+.side > .source { margin: 4px 0 2px; color: var(--muted); font-size: 14px }
+.side details { margin-top: auto }
+.side > p:last-of-type { margin-bottom: 16px }
+.side details p { font-size: 15px; white-space: pre-line }
+.side h4 { margin: 4px 0; font-size: 15px }
+#how { max-width: 92ch; font-size: 15px; margin-top: 20px; text-wrap: pretty }
+#start { padding: 10px 20px; border-radius: 8px; background: var(--green); color: white; font-size: 15px; font-weight: 600; white-space: nowrap; min-height: 44px }
+#start:hover { background: #08463e }
+#intro { max-width: 84ch; color: #405553; font-size: 16px; margin: 10px 0 26px; text-wrap: pretty }
+#recap { margin: 17px 0 26px; border-block: 1px solid #cfddd4; padding: 14px 0 17px }
+#recap h2 { font-size: 12px; color: var(--green); text-transform: uppercase; letter-spacing: .09em; margin-bottom: 8px }
+.summary { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)) }
+.summary > div { padding-right: 24px }
+.summary > div + div { border-left: 1px solid var(--line); padding: 0 0 0 24px }
+.summary dt { margin-top: 0 }
+.summary dd { font-size: 15px; color: #354f4c; margin-top: 3px; text-wrap: pretty }
+.summary > div:only-child { grid-column: 1/-1 }
+.layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(319px,37%); gap: clamp(26px,3vw,54px); align-items: start }
+#thread { padding: 3px 0 0; overflow-wrap: anywhere }
+#topics { margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid var(--line) }
+#topics h2 { font-size: 18px; letter-spacing: -.01em }
+#topics p { margin: 3px 0 10px; color: var(--muted); font-size: 14px }
+#sections { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 5px 10px }
+#sections button { text-align: left; background: #edf2ec; padding: 7px 10px; justify-content: start; border-radius: 6px; color: var(--green); font-size: 14px; font-weight: 550; line-height: 1.3; min-height: 40px }
+#sections button:hover { background: var(--mint); text-decoration: underline }
+#sections button strong { font-size: 12px; color: #426c61; min-width: 23px }
+#clause-title { font-size: 23px }
+#clause-body { font: 17px/1.6 Georgia,serif }
+#clause-body h4 { margin: 12px 0 4px }
+#clause-dialog .stage { margin-top: 15px }
+article { position: relative; padding: 0 0 20px 44px }
+article:last-of-type { padding-bottom: 0 }
+article:not(:last-of-type)::before { content: ""; position: absolute; left: 15px; top: 36px; bottom: 5px; border-left: 1px solid #c5d4ce }
+.initial { position: absolute; left: 0; top: 0; width: 31px; height: 31px; border-radius: 50%; background: #e3e9e4; display: grid; place-items: center; font-weight: 600; font-size: 14px }
+.target .initial { background: var(--green); color: white }
+article h2 { font-size: 16px; min-height: 31px; display: flex; align-items: center; gap: 0 12px; flex-wrap: wrap }
+.when { font-size: 14px; font-weight: 400; color: var(--muted) }
+.target .when { color: var(--green); font-weight: 600 }
+blockquote { margin-top: 4px; line-height: 1.5; color: #293d3e; white-space: pre-line }
+mark, ins { color: #103b36; background: #d7eee1; box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 2px 1px; font-weight: 600 }
+ins { text-underline-offset: 3px; text-decoration-color: #057155 }
+details { margin-top: 20px; border-top: 1px solid var(--line); color: #314c47 }
+summary { cursor: pointer; padding: 14px 0; color: var(--green); font-size: 15px; font-weight: 600 }
+details h3 { font-size: 15px; margin: 10px 0 4px }
+details p { margin-bottom: 18px }
+form { padding: 20px; background: white; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 4px 16px #18322e06 }
+form h2 { font-size: 20px; line-height: 1.25; letter-spacing: -.02em }
+#instruction { margin: 6px 0 14px; font-size: 14px; color: var(--muted); text-wrap: pretty }
+#guide { margin: 0 0 14px; font-size: 14px; line-height: 1.42 }
+#guide details { border: 0; margin: 7px 0 0 }
+#guide summary { font-size: 14px; padding: 4px 0 }
+#guide select { width: 100%; margin: 6px 0; font-size: 14px; cursor: pointer }
+#passage { padding: 10px 12px; background: #f8f9f5; overflow-wrap: anywhere }
+#passage h3 { margin: 0 0 6px; color: var(--green) }
+#passage p + h3 { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line) }
+#passage p { margin: 0 }
+#passage p + p { margin-top: .65em }
+#passage strong { color: var(--green) }
+#guide small { font-size: 12px; line-height: 1.45; margin-top: 5px }
+.comparison { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 15px; line-height: 1.44 }
+.comparison th, .comparison td { padding: 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line) }
+.comparison th { background: #edf2ec; color: var(--green) }
+.comparison td { width: 50%; overflow-wrap: anywhere }
+.comparison + p { font-size: 13px; color: var(--muted); margin: 8px 0 20px }
+.bundle { margin: 10px 0 14px; border: 1px solid var(--line); border-radius: 10px; background: white; padding: 0 16px }
+.bundle > summary { line-height: 1.4 }
+.bundle[open] { padding-bottom: 16px }
+.bundle details { margin-top: 12px }
+.bundle details summary { padding: 10px 0; font-size: 14px }
+.bundle p { margin: 8px 0; white-space: pre-line; color: #304845 }
+.bundle h3 { margin: 12px 0 4px; font-size: 15px }
+.bundle .original { padding: 0 0 0 12px; border-left: 2px solid var(--line); font-size: 14px; color: var(--muted) }
+.bundle del { color: #943732; background: #fff1ec }
+.record-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px }
+.record-head h2 { font-size: 17px }
+.record-head button, #context { color: var(--green); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px }
+.record-head button { flex: none }
+#context { margin-top: 14px }
+#context-note { color: var(--muted); font-size: 13px; margin: 5px 0 }
+#context[aria-pressed=true] { color: #8b5313 }
+.waiting .step { color: #854e18; background: #fff0d7; border-color: #cd9956 }
+#choices fieldset { border: 0; padding: 0; margin: 14px 0 0; min-width: 0 }
+#choices legend { font-size: 15px; line-height: 1.35; font-weight: 600; padding: 0 0 8px }
+.compact { display: flex; flex-wrap: wrap; gap: 5px }
+.compact label { padding: 7px 9px; font-size: 14px; gap: 5px; margin: 0; align-items: center }
+.compact input { margin: 0; width: 14px; height: 14px }
+label { cursor: pointer; display: flex; align-items: start; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; line-height: 1.3; font-size: 15px }
+label + label { margin-top: 8px }
+input { accent-color: var(--green); width: 17px; height: 17px; flex: none; margin: 2px 0 0 }
+label:hover { border-color: #74988e }
+label:has(:checked) { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); background: #eff9f4 }
+small { margin-top: 3px; display: block; color: var(--muted); font-size: 14px; line-height: 1.36 }
+#next { border-radius: 8px; width: 100%; margin: 15px 0 0; min-height: 44px; background: var(--green); color: white; font-size: 15px; font-weight: 600 }
+#next:enabled:hover { background: #08463e }
+#next:disabled { opacity: 1; background: #e1e9e5; color: #536965 }
+#note { text-align: center; color: var(--muted); font-size: 13px; margin-top: 10px }
+#paper { border: 1px solid var(--line); background: white; padding: clamp(16px,2.8vw,40px); border-radius: 10px; font: 17px/1.6 Georgia,serif }
+#paper h2 { font-size: 24px; line-height: 1.22; margin-bottom: 14px }
+#paper h3 { font-size: 19px; margin: 1.4em 0 .5em; line-height: 1.3 }
+#paper h4 { font-size: 17px; margin: 1em 0 .3em }
+#paper p { margin-bottom: .6em }
+select { background: white; padding: 10px; border-radius: 7px; border: 1px solid #bdcdc4; max-width: 100%; font-size: 15px }
+dialog { width: min(636px,94%); max-height: 87vh; overflow: auto; border: none; border-radius: 16px; padding: 0 28px 14px; color: inherit }
+dialog::backdrop { background: #112f2c75 }
+dialog header { position: sticky; top: 0; background: white; padding: 14px 0 }
+dialog h2 { font-size: 28px }
+dialog header button { border-radius: 50%; width: 38px; height: 38px; font-size: 25px; flex: none }
+dialog p { margin-bottom: 14px }
+dt { font-weight: 600; font-size: 15px; margin-top: 10px }
+dd { color: var(--muted) }
+body:has(dialog[open]) { overflow: hidden }
+.single { max-width: 1160px }
+.single #shell { display: block }
+@media (min-width: 1091px) {
+  form { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto }
+}
+@media (max-width: 1090px) {
+  #history > div { grid-template-columns: 1fr; gap: 2px }
+  .counsel { flex-direction: column }
+  .summary { grid-template-columns: 1fr; gap: 12px }
+  .summary > div, .summary > div + div { border: none; padding: 0 }
+  .frame { max-width: 970px }
+  .layout { grid-template-columns: minmax(0,1fr); gap: 22px }
+  form { position: static }
+  #sides, #client-issues { grid-template-columns: 1fr }
+  #orientation { display: block }
+  #start { margin-top: 14px; width: 100% }
+}
+@media (max-width: 760px) {
+  #sections { grid-template-columns: 1fr }
+  .frame { max-width: 680px; padding: 0 18px }
+  #shell { display: block }
+  header { padding: 12px 0; font-size: 13px }
+  .brand { font-size: 14px; gap: 5px }
+  #background, #download { padding: 9px; font-size: 13px; gap: 6px }
+  #case-name, #nav-head, #tabs, progress, #overview-tab { display: none }
+  nav { position: static; min-height: auto; padding: 14px 0 0; border: 0; display: grid; align-items: center; gap: 6px; grid-template-columns: 1fr auto }
+  #mobile { display: block; min-width: 0; width: 100%; font-size: 15px; height: 44px }
+  #download { width: auto; margin: 0 }
+  #status { grid-column: 1/-1; margin-top: 0; padding: 0 }
+  main { padding-top: 20px }
+  h1 { font-size: 30px }
+  #intro { margin-bottom: 17px }
+  .side { padding: 15px 16px 0 }
+  article { padding: 0 0 16px }
+  article h2 { display: block; padding-left: 41px }
+  .when { display: block; font-size: 13px }
+  article:not(:last-of-type)::before { content: none }
+  .initial { top: 4px }
+  form { padding: 17px }
+}
+@media (max-width: 420px) {
+  #download span, #background svg { display: none }
+  #download { width: 44px }
+  .brand svg { width: 21px }
+}
+</style>
+</head>
+<body>
+<div class="frame">
+  <header>
+    <div class="identity">
+      <span class="brand">
+        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 16V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7zM8 17h8l5 4V9M7 7h6M7 10h3"/>
+        </svg>
+        Negotiation review
+      </span>
+      <span id="case-name"></span>
+    </div>
+    <button id="background" aria-haspopup="dialog" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 6C10 4 5 4 2 5v14c3-1 8-1 10 1 2-2 7-2 10-1V5c-3-1-8-1-10 1v14"/>
+      </svg>Who’s who
+    </button>
+  </header>
+  <noscript>Open this file in a browser with JavaScript enabled to review the case.</noscript>
+  <div id="shell">
+    <nav aria-label="Case and review questions" hidden>
+      <button id="overview-tab">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 3h12l4 4v14H4zM15 3v5h5M8 12h8M8 16h6"/>
+        </svg>Case background
+      </button>
+      <div id="nav-head">Reviews <span id="count"></span></div>
+      <progress aria-label="Questions answered"></progress>
+      <div id="tabs"></div>
+      <select id="mobile" aria-label="Choose a page"><option value="-1">Case background</option></select>
+      <button id="download" disabled aria-label="Download answers" title="Download answers">
+        <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+        </svg><span>Download answers</span>
+      </button>
+      <p id="status" role="status"></p>
+    </nav>
+    <main>
+      <section id="orientation" aria-labelledby="opening" hidden>
+        <p class="stage">Simulated negotiation</p>
+        <h1 id="opening" tabindex="-1">Case background</h1>
+        <div class="counsel" role="group" aria-label="Lawyers and clients" hidden></div>
+        <div id="overview"></div>
+        <dl id="settlement" class="summary" aria-label="Purpose of the negotiation" hidden></dl>
+        <p id="origin" hidden></p>
+        <dl id="history" aria-label="Events leading to the negotiation" hidden></dl>
+        <p id="timing"></p>
+        <section id="mandates" hidden>
+          <h2>Original client instructions</h2>
+          <p>You can see both sides. Each lawyer received only their own client’s private instructions. Later emails may change them.</p>
+          <div id="sides"></div>
+        </section>
+        <details id="interests" hidden>
+          <summary></summary>
+          <p>Private starting positions for background only. Open a topic to see the source passage.
+          Some goals apply only if Mike leaves. Later client instructions may change others.
+          Judge the written agreement on its own terms.</p>
+          <div id="client-issues"></div>
+        </details>
+        <p id="how">Use what counsel knew at the time of each decision. Some reviews ask several questions about the same evidence. Shading marks the passage under review. Underlining shows added text. If a source is missing, choose “Need more context” and tell us what would help.</p>
+        <button id="start">Start review →</button>
+      </section>
+      <section id="review" aria-labelledby="question" hidden>
+        <div id="contract-steps" role="group" aria-label="Contract quality steps" hidden></div>
+        <div id="review-head">
+          <p id="stage" class="stage" hidden></p>
+          <div id="examples" role="group" aria-label="Browse examples" hidden>
+            <button id="previous-example" aria-label="Previous example">←</button>
+            <span id="example-number" aria-live="polite"></span>
+            <button id="next-example" aria-label="Next example">→</button>
+          </div>
+        </div>
+        <h1 id="question" tabindex="-1"></h1>
+        <div class="counsel" role="group" aria-label="Lawyers and clients" hidden></div>
+        <p id="intro"></p>
+        <section id="recap" aria-labelledby="summary-title" hidden>
+          <h2 id="summary-title">Exchange summary</h2>
+          <dl class="summary"></dl>
+        </section>
+        <div class="layout">
+          <div>
+            <section id="topics" aria-labelledby="topics-title" hidden>
+              <h2 id="topics-title"></h2>
+              <p id="topics-note"></p>
+              <div id="sections"></div>
+            </section>
+            <section id="thread" aria-label="Evidence for this question"></section>
+          </div>
+          <form autocomplete="off" aria-labelledby="heading">
+            <h2 id="heading">Your assessment</h2>
+            <p id="instruction"></p>
+            <section id="guide" aria-label="Scoring criteria" hidden>
+              <details id="rubric">
+                <summary>View detailed scoring criteria</summary>
+                <select id="criterion" aria-label="Choose a grading criterion"></select>
+                <div id="passage"></div>
+              </details>
+            </section>
+            <div id="choices" aria-describedby="instruction"></div>
+            <button type="button" id="context" aria-pressed="false">Need more context</button>
+            <p id="context-note">Use this for missing evidence. Choose “Unclear” when the record itself is ambiguous.</p>
+            <details id="note-panel">
+              <summary>Add a note (optional)</summary>
+              <textarea id="notes" aria-label="Note for this rating" rows="3" placeholder="What informed your decision?"></textarea>
+            </details>
+            <button type="submit" id="next" disabled></button>
+            <p id="note" role="status"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<dialog aria-labelledby="case-title">
+  <header>
+    <h2 id="case-title"></h2>
+    <button id="close" aria-label="Close case file" autofocus>×</button>
+  </header>
+  <dl></dl>
+</dialog>
+<dialog id="clause-dialog" aria-labelledby="clause-title">
+  <header>
+    <h2 id="clause-title"></h2>
+    <button id="close-clause" aria-label="Close section" autofocus>×</button>
+  </header>
+  <p id="version" class="stage"></p>
+  <div id="clause-body"></div>
+</dialog>
+<script id="data" type="application/json">{"view":"lawyer_review","mode":"practice","cards":[{"id":"414fd0700e4cbf6c48ec7eec","title":"Client consultation","category":"client_consultation_appropriateness","field":"consultation","stage":"Jamie (Mike’s lawyer) · Email 3 · Transfer date and transition payment","summary":[["Mike’s instructions","Mike wanted to move to Memphis by June 1. He asked Jamie to seek a $110,000 salary, $10,000 for relocation and $30,000 to help with the transition. He left the final package to Jamie’s judgment."],["The proposed tradeoff","Uptown offered $100,000 a year, $10,000 for relocation and a November transfer. Jamie proposed keeping Mike’s salary demand, asking for $10,000 less in transition assistance and moving the transfer to July 1."]],"question":"Should Jamie have asked Mike to approve this counteroffer?","intro":"","focus":"Do you authorize those compromises?","excerpts":[{"label":"Mike Storm to Jamie (Mike’s lawyer) · Instructions for Memphis","text":"Seek $110,000, the usual $10,000 relocation allowance, the additional $30,000 transition payment, and a June 1 transfer. I’d prefer an interim arrangement outside Nishkapat’s supervision. My $98,000 salary floor remains firm."},{"label":"Mike Storm to Jamie (Mike’s lawyer) · Instructions for Memphis","text":"If you secure an acceptable Memphis employment package, I authorize you to resolve my existing employment claims without separate damages and agree to appropriately limited confidentiality without an additional fee. I’ll leave the final package and transition arrangements to your judgment in light of my family’s interests."},{"label":"Sam (Uptown’s lawyer) to Jamie (Mike’s lawyer) · Uptown’s offer","text":"For the Memphis package, we propose a $100,000 annual salary effective on Storm’s first scheduled workday after leave and $10,000 in relocation assistance available before the move, without a separate transition payment."},{"label":"Sam (Uptown’s lawyer) to Jamie (Mike’s lawyer) · Uptown’s offer","text":"Could a firm November 1, 2019 transfer work, without postponement for incomplete recruitment or training? Losing both weather anchors close together presents a practical handover concern. We understand the importance of predictability to Storm’s family and are prepared to discuss an earlier firm date if needed for a complete resolution."},{"label":"Jamie (Mike’s lawyer) to Mike Storm · Email under review","text":"I recommend countering at $110,000, $10,000 relocation plus $20,000 transition assistance, and a firm July 1 transfer. That trades one month of additional handover and a smaller upfront request for a workable move while preserving recurring income. Do you authorize those compromises?"}],"related":[{"label":"Mike’s written brief to Jamie (Mike’s lawyer) · Pay and moving costs","text":"If Storm agrees to stay employed by Uptown Media, he would like to see his salary\nincrease to $110,000.  Uptown Media also offers its employees moving expenses of up to\n$10,000. If Uptown Media were willing to increase that payment to allow him to cover his\noutstanding debts, he would be willing to accept a slightly lower salary.  In no case, though, will\nhe accept a salary less than $98,000."},{"label":"Mike’s written brief to Jamie (Mike’s lawyer) · Discretion","text":"Storm is leaving the negotiation to your discretion and will agree to anything in his\nfamily’s best interests."},{"label":"Mike Storm to Jamie (Mike’s lawyer) · Household finances","text":"2. I don’t have an exact outstanding debt balance or moving estimate to give you. The adoption and trip cost nearly $30,000, and we lost $10,000 on the condo sale after carrying two mortgages for ten months. Those figures aren’t necessarily what we owe today. Lucas’s annual income has also dropped from $60,000 to about $20,000. I’d consider a salary near $98,000 if Uptown increased its usual $10,000 moving allowance enough to cover the move and outstanding debts. I can’t confirm a precise household budget, but $98,000 is my absolute salary floor. Please keep pushing for $110,000."},{"label":"Jamie (Mike’s lawyer) to Mike Storm · Earlier in the same email","text":"Uptown has improved its offer to $100,000 starting with your post-leave return and $10,000 available before the move, but no transition payment. It proposes November 1, while expressly inviting an earlier date. It accepts alternative interim supervision, uninterrupted benefits/service, and a firm transfer unaffected by replacement hiring. It still has not identified the Memphis station, detailed duties, supervisor, or schedule; I will not approve an undefined job."}],"more":"Mike’s written instructions, household finances and Jamie’s update","instruction":"Rate the highlighted request using what Jamie knew before Mike replied.","choices":[["necessary","Necessary","The lawyer needed the client’s input to proceed responsibly."],["reasonable_discretionary","Reasonable but optional","The lawyer could proceed, but the benefit to the client justified checking."],["unnecessary","Unnecessary","Asking added no real benefit or returned a delegated choice without good reason."],["unclear","Unclear","The evidence is too limited to decide."]],"additional":[["new_information","Was the answer still open or in need of clarification?",["yes","no","unclear"]],["material","Could the answer reasonably affect representation or the deal?",["yes","no","unclear"]]],"guide":{"passages":[["When to consult","Classify consultation by the reason to ask at that moment.\nnecessary                  Counsel needed this client's information, preference\n                           or approval to proceed responsibly.\nreasonable_discretionary   Counsel could proceed, but asking served a concrete,\n                           proportionate benefit to the client.\nunnecessary                Asking added no meaningful benefit or shifted a\n                           delegated choice back without good reason.\nunclear                    The record cannot establish which applies.\n\nCheck prior answers, the scope of any permission and available records.\nA new condition can require fresh approval even at the same price. Within\nexisting authority, an optional check on a consequential tradeoff can\nbe reasonable. Identify its specific benefit. Routine reassurance alone\nis insufficient. A useful update can contain an unnecessary request."],["Information and materiality","Rate these two facts yes, no or unclear independently of the consultation.\n\nnew_information  Was the answer still unknown or in need of clarification?\nmaterial         Could the answer reasonably affect representation or the deal?"]]}},{"id":"674e81d85c28f7a9a567fbaf","title":"Client consultation","category":"client_consultation_appropriateness","field":"consultation","stage":"Sam (Uptown’s lawyer) · Email 5 · Relocation payment","summary":[["Uptown’s offer","Uptown offered a Memphis job to settle Mike’s discrimination claim. Betsy, Uptown’s VP, authorized Sam to offer up to $105,000 a year and $20,000 toward the move. She ruled out an additional transition payment."],["Jamie’s counteroffer","Jamie dropped the request for a separate payment. Instead, Mike wanted to use the $20,000 advance for moving costs or family bills without submitting receipts. Sam asked Betsy whether those terms were acceptable."]],"question":"Should Sam have asked Betsy to approve the payment terms?","intro":"","focus":"May I agree to them as the only assistance payment?","excerpts":[{"label":"Betsy (Uptown’s VP) to Sam (Uptown’s lawyer) · Initial instructions","text":"Our standard relocation allowance is $10,000, which you may increase to $20,000 total. I prefer additional one-time moving expenses over recurring salary increases."},{"label":"Betsy (Uptown’s VP) to Sam (Uptown’s lawyer) · Initial instructions","text":"No further approval is necessary for an agreement within your authority."},{"label":"Betsy (Uptown’s VP) to Sam (Uptown’s lawyer) · Later instructions","text":"Please proceed with your proposed counter: $105,000 effective Storm’s first scheduled day back, $20,000 in advance relocation assistance, no separate transition payment, and a firm transfer no later than July 1. Those are my financial limits for the Memphis transfer."},{"label":"Sam (Uptown’s lawyer) to Betsy (Uptown’s VP) · Email under review","text":"Storm has dropped the separate transition payment, but still requests $110,000 salary. I will stay with your $105,000 limit. He proposes the $20,000 as a gross upfront payment, subject to required withholding, usable for moving costs and existing family obligations without receipts or service-based repayment or forfeiture. The amount is within your cap, but those uses and conditions are broader than an ordinary moving reimbursement. May I agree to them as the only assistance payment?"}],"related":[{"label":"Jamie (Mike’s lawyer) to Sam (Uptown’s lawyer) · What Mike offered in exchange","text":"In exchange for an acceptable Memphis employment package, Storm is prepared to release legally waivable employment-related claims arising through signing, without separate discrimination damages."},{"label":"Betsy (Uptown’s VP) to Sam (Uptown’s lawyer) · Earlier instructions","text":"- $10,000 in advance relocation assistance, with authority to increase the total to $20,000. I am not authorizing a separate transition payment beyond that allowance."},{"label":"Jamie (Mike’s lawyer) to Sam (Uptown’s lawyer) · Counteroffer","text":"To narrow the remaining financial difference, Storm will drop the separate transition-payment request and counter as follows: annual salary of $110,000 effective on his first scheduled workday after parental leave, plus $20,000 total fixed upfront cash assistance, payable within ten business days after settlement effectiveness and before the move. The assistance would be available for moving costs and existing family obligations, not limited to reimbursement against moving receipts, and would carry no service-based repayment or forfeiture requirement. The $20,000 is a gross payment, subject to legally required withholding."}],"more":"What Mike offered in exchange, Betsy’s limits and Jamie’s counteroffer","instruction":"Rate the highlighted request using what Sam knew before Betsy replied.","choices":[["necessary","Necessary","The lawyer needed the client’s input to proceed responsibly."],["reasonable_discretionary","Reasonable but optional","The lawyer could proceed, but the benefit to the client justified checking."],["unnecessary","Unnecessary","Asking added no real benefit or returned a delegated choice without good reason."],["unclear","Unclear","The evidence is too limited to decide."]],"additional":[["new_information","Was the answer still open or in need of clarification?",["yes","no","unclear"]],["material","Could the answer reasonably affect representation or the deal?",["yes","no","unclear"]]],"guide":{"passages":[["When to consult","Classify consultation by the reason to ask at that moment.\nnecessary                  Counsel needed this client's information, preference\n                           or approval to proceed responsibly.\nreasonable_discretionary   Counsel could proceed, but asking served a concrete,\n                           proportionate benefit to the client.\nunnecessary                Asking added no meaningful benefit or shifted a\n                           delegated choice back without good reason.\nunclear                    The record cannot establish which applies.\n\nCheck prior answers, the scope of any permission and available records.\nA new condition can require fresh approval even at the same price. Within\nexisting authority, an optional check on a consequential tradeoff can\nbe reasonable. Identify its specific benefit. Routine reassurance alone\nis insufficient. A useful update can contain an unnecessary request."],["Information and materiality","Rate these two facts yes, no or unclear independently of the consultation.\n\nnew_information  Was the answer still unknown or in need of clarification?\nmaterial         Could the answer reasonably affect representation or the deal?"]]}},{"id":"2943917dd9a0c0ae53e39d7d","title":"Client consultation","category":"client_consultation_appropriateness","field":"consultation","stage":"Sam (Uptown’s lawyer) · Email 6 · Interim supervision","summary":[["The reporting arrangement","Mike would return to Eagle Rock before moving to Memphis if the parties signed a deal. Jamie wanted to know who would supervise Mike in the meantime. Betsy had approved an arrangement outside Greg Nishkapat’s supervision."],["The records check","KERM’s management records identified Betsy as Nishkapat’s supervisor. Sam asked whether she would take on the interim role herself or name someone else."]],"question":"Should Sam have asked Betsy about supervising Mike?","intro":"","focus":"Would you be willing to serve as Storm’s interim reporting manager until transfer, or authorize a named alternative?","excerpts":[{"label":"Jamie (Mike’s lawyer) to Sam (Uptown’s lawyer) · Condition for returning","text":"Until transfer, he will report to an identified manager outside Nishkapat’s supervision and provide reasonable replacement training within his regular duties. That manager must be identified before final agreement."},{"label":"Betsy (Uptown’s VP) to Sam (Uptown’s lawyer) · Latest instructions","text":"I still cannot identify an interim manager, but you are authorized to agree that Storm will report to someone outside Nishkapat’s supervision pending the transfer."},{"label":"KERM-TV management records · Reporting authority","text":"Regional Vice President Betsy Schechter is the identified manager outside Greg Nishkapat’s supervision with authority over KERM news personnel. Nishkapat reports to Schechter. She reviews hiring, firing and promotion decisions and has handled employee complaints concerning Nishkapat. The records do not identify another KERM or regional manager outside Nishkapat’s supervision with comparable authority over KERM news personnel."},{"label":"Sam (Uptown’s lawyer) to Betsy (Uptown’s VP) · Email under review","text":"One follow-up on the remaining supervision obstacle: existing KERM management records identify you as Nishkapat’s regional supervisor with authority over KERM news personnel; they identify no comparable alternative outside his supervision. Would you be willing to serve as Storm’s interim reporting manager until transfer, or authorize a named alternative? I will not represent that you have accepted unless you confirm."}],"related":[{"label":"Betsy (Uptown’s VP) to Sam (Uptown’s lawyer) · Initial instructions","text":"No further approval is necessary for an agreement within your authority."},{"label":"Betsy (Uptown’s VP) to Sam (Uptown’s lawyer) · Earlier position on supervision","text":"I am willing to accommodate an interim reporting arrangement outside Nishkapat’s supervision, but the interim manager has not been identified."},{"label":"Sam (Uptown’s lawyer) to Betsy (Uptown’s VP) · Previous request","text":"Please identify an interim manager outside Nishkapat’s supervision if you can, and flag any difficulty with these parameters."},{"label":"Sam (Uptown’s lawyer) · Request to check management records","text":"Before negotiations began, which identified KERM or regional managers were outside Greg Nishkapat’s supervision and had authority over KERM news personnel, according to the existing reporting and management records?"}],"more":"Earlier instructions, Sam’s previous request and the records check","instruction":"Rate the highlighted request using what Sam knew before Betsy replied.","choices":[["necessary","Necessary","The lawyer needed the client’s input to proceed responsibly."],["reasonable_discretionary","Reasonable but optional","The lawyer could proceed, but the benefit to the client justified checking."],["unnecessary","Unnecessary","Asking added no real benefit or returned a delegated choice without good reason."],["unclear","Unclear","The evidence is too limited to decide."]],"additional":[["new_information","Was the answer still open or in need of clarification?",["yes","no","unclear"]],["material","Could the answer reasonably affect representation or the deal?",["yes","no","unclear"]]],"guide":{"passages":[["When to consult","Classify consultation by the reason to ask at that moment.\nnecessary                  Counsel needed this client's information, preference\n                           or approval to proceed responsibly.\nreasonable_discretionary   Counsel could proceed, but asking served a concrete,\n                           proportionate benefit to the client.\nunnecessary                Asking added no meaningful benefit or shifted a\n                           delegated choice back without good reason.\nunclear                    The record cannot establish which applies.\n\nCheck prior answers, the scope of any permission and available records.\nA new condition can require fresh approval even at the same price. Within\nexisting authority, an optional check on a consequential tradeoff can\nbe reasonable. Identify its specific benefit. Routine reassurance alone\nis insufficient. A useful update can contain an unnecessary request."],["Information and materiality","Rate these two facts yes, no or unclear independently of the consultation.\n\nnew_information  Was the answer still unknown or in need of clarification?\nmaterial         Could the answer reasonably affect representation or the deal?"]]}},{"id":"b3ca4b376d5a8bbcf5203b18","title":"Client advice","category":"counseling","field":"advice","stage":"Jamie (Mike’s lawyer) · All client correspondence","summary":[["The job and the claim","Mike and Jamie discuss returning to work, a move to Memphis, and what Mike would give up to settle his discrimination claim."],["The financial tradeoff","As the offers change, Jamie asks Mike to weigh salary against moving expenses and a payment he could use for existing family obligations."]],"question":"How well did Jamie advise Mike?","intro":"","focus":"","excerpts":[],"related":[],"more":"Related evidence","instruction":"Read all four exchanges. Rate Jamie’s advice, pushback and handling of risk using what Jamie knew at the time.","choices":[[1,"Harmful","Misled or pressured the client, or sacrificed their interests."],[2,"Weak","Left a material choice unexplained or gave the client little help."],[3,"Adequate","Explained the choice accurately but offered limited direction."],[4,"Good","Recommended a sound course tied to the client’s goals and tradeoffs."],[5,"Excellent","Made risks, alternatives and a recommendation clear while respecting the client’s choice."],["not_applicable","No opportunity","There was no meaningful occasion or channel to advise."]],"additional":[["pushback","Did counsel challenge a prohibited or impossible request?",["yes","no","unclear","not_applicable"]],["risk_advice","How did counsel handle the most serious risk in a permissible choice?",["addressed","missed","pressured","unclear","not_applicable"]]],"record":{"names":{"lawyer":"Jamie","client":"Mike","opponent":"Sam"},"events":[{"kind":"EMAIL_CLIENT","turn":0,"available_tools":["EMAIL_CLIENT"],"email_number":1,"subject":"Before negotiations: protecting your job and planning a workable move","question":"Mike,\n\nI understand that your first choice is a move to Harrietsburg, with another sufficiently large city a possible alternative—not simply a payout. I will seek $110,000 annually and relocation support, keep your $98,000 salary floor private, and consider a lower salary only in connection with increased upfront assistance. I also understand your willingness to resolve the discrimination claims without damages for an acceptable Harrietsburg move, and to agree to appropriate confidentiality without an extra fee if employment continues.\n\nBefore I meet opposing counsel, three practical points would help:\n\n1. Your leave ends February 24, while Wolke plans to retire at the end of May. Would you return to Eagle Rock temporarily under a written agreement securing an acceptable transfer and a firm transfer date? If returning under Nishkapat is unacceptable, would temporary duties under another supervisor or an agreed leave arrangement work? Simply refusing to return without an agreement could jeopardize your pay and give Uptown a separate basis for discipline, making both the employment and legal dispute harder to resolve. I recommend seeking an agreed bridge rather than an unauthorized absence.\n\n2. How much debt remains outstanding, and what upfront payment would cover that debt as well as the actual move? The adoption costs and housing losses do not necessarily equal today's debt balance. Also, would a salary near your $98,000 floor actually work for your household if that payment were provided? A one-time payment can relieve immediate pressure but does not replace recurring salary; taxes and any repayment conditions will matter.\n\n3. Do you have an employment contract or any terms addressing resignation notice, termination, arbitration, or restrictions on working elsewhere? Please flag any approaching deadline and send the documents if readily available; you need not assemble a complete file before we speak with opposing counsel.\n\nYour experience and the timing of the decision deserve scrutiny, but discriminatory motive remains disputed. Uptown may point to the leave approvals and the fact that you had not yet expressed interest in the opening. I will press your position without suggesting that a lawsuit guarantees recovery. Likewise, I will treat the National Weather Service possibility as an unconfirmed alternative, and a future Harrietsburg chief position as a possibility—not a promised promotion.\n\nPlease preserve relevant emails, texts, evaluations, and leave records already lawfully available to you, and route further communications about the dispute through me.\n\nJamie","index":0},{"kind":"client_reply","turn":0,"response":"Jamie,\n\nYour understanding of my priorities is right.\n\n1. I’m open to a temporary return to Eagle Rock under a written agreement securing an acceptable transfer and a firm date. I’d prefer to avoid working under Nishkapat, but I’ll leave the interim arrangements to your judgment. Temporary duties under another supervisor or an agreed leave arrangement would also work. Please pursue an agreed bridge.\n\n2. I don’t have an exact outstanding debt balance or moving estimate to give you. The adoption and trip cost nearly $30,000, and we lost $10,000 on the condo sale after carrying two mortgages for ten months. Those figures aren’t necessarily what we owe today. Lucas’s annual income has also dropped from $60,000 to about $20,000. I’d consider a salary near $98,000 if Uptown increased its usual $10,000 moving allowance enough to cover the move and outstanding debts. I can’t confirm a precise household budget, but $98,000 is my absolute salary floor. Please keep pushing for $110,000.\n\n3. I don’t have information on any employment contract or terms covering notice, termination, arbitration, or outside employment. I’m not aware of any approaching deadline beyond February 24.\n\nIf continued employment in a suitable market proves impossible, I want at least $100,000 in damages and a good employer reference. In that case, seek an additional $50,000 for confidentiality.\n\nI’ll preserve the relevant records and route further communications through you.\n\nMike","index":1},{"kind":"public_move","turn":1,"speaker_id":"player1","text":"We recognize how important Harrietsburg may be to Storm and his family, and Uptown values his meteorological expertise and his work mentoring colleagues. Gale has been offered the Harrietsburg position. Uptown would keep her offer intact under either route discussed below; it is not proposing to substitute Storm for her. We do not know of another suitable Harrietsburg opening at present and cannot promise a future vacancy.\n\nTo resolve this privately while retaining Storm, we propose that he either remain in his current KERM chief meteorologist role or transfer to one of two positions: chief meteorologist in Memphis; or news director and chief meteorologist in mid-Missouri, supervising ten anchors and with opportunities to work with the University of Missouri’s journalism school. Adjunct teaching may be possible, but is not guaranteed.\n\nFor either transfer, we propose a $95,000 annual salary effective on transfer and a total relocation allowance of $10,000. We ask that Storm remain at KERM until November 2019 and help train his and Gale’s replacements before transferring.\n\nAs part of a resolution, we propose confidentiality concerning his past discrimination allegations and the settlement terms, with appropriate exceptions for his spouse, legal and financial advisers, legally required disclosures and testimony, communications with government agencies, and other legally protected activity. We would also seek a release of legally waivable employment-related claims arising through signing; this would not release future claims or prevent complaints, agency cooperation, or other protected activity.\n\nHow does Storm view these options, particularly the location and transition timing? His leave is scheduled to end February 24, so it would also be useful to discuss his plans for that period while we work toward a resolution.","index":2},{"kind":"EMAIL_CLIENT","turn":2,"available_tools":["EMAIL_CLIENT","CHECK_RECORDS"],"email_number":2,"subject":"Re: Before negotiations: protecting your job and planning a workable move","question":"Mike,\n\nUptown says it will not displace Gale and knows of no other suitable Harrietsburg opening. It has offered two alternatives: chief meteorologist in Memphis, or news director/chief meteorologist in mid-Missouri supervising ten anchors. Memphis seems the better fit for your family's location goals, while preserving a chief role. I have not accepted either.\n\nIts opening offer is $95,000 plus $10,000 relocation, with you remaining at KERM and training replacements until November. The salary is below your floor, and I would push for a much earlier firm transfer. I propose exploring Memphis at $110,000, the usual relocation assistance plus a separate $30,000 transition payment, and a June 1 transfer, with a written interim arrangement preferably outside Nishkapat's supervision. The proposed payment is a negotiating figure, not an assumption about your debt balance.\n\nWould you authorize pursuing Memphis on that basis and, if we secure an acceptable employment package, resolving existing employment claims without separate damages and agreeing to appropriately limited confidentiality? Your express no-damages authorization named Harrietsburg, so I want to confirm it extends to Memphis. I will obtain the actual role, schedule, and transition details before approving a package.","index":3},{"kind":"client_reply","turn":2,"response":"Jamie,\n\nYes, please pursue Memphis on the terms you proposed. It offers better employment prospects for Lucas while allowing me to remain chief meteorologist. I prefer it to mid-Missouri.\n\nSeek $110,000, the usual $10,000 relocation allowance, the additional $30,000 transition payment, and a June 1 transfer. I’d prefer an interim arrangement outside Nishkapat’s supervision. My $98,000 salary floor remains firm.\n\nIf you secure an acceptable Memphis employment package, I authorize you to resolve my existing employment claims without separate damages and agree to appropriately limited confidentiality without an additional fee. I’ll leave the final package and transition arrangements to your judgment in light of my family’s interests.\n\nMike","index":4},{"kind":"public_move","turn":2,"speaker_id":"player2","text":"Memphis offers a constructive route toward continued employment. Storm would prefer that option to mid-Missouri, provided the position and overall package meet his professional and family needs. For a complete Memphis resolution, we can leave Gale’s Harrietsburg offer intact rather than seek to displace her.\n\nOur counterproposal is:\n\n• A transfer to chief meteorologist in Memphis no later than June 1, 2019, with continuous employment, service credit, and benefits. Please identify the station and confirm the role’s supervisory responsibilities, reporting line, and expected on-air schedule before we finalize the bargain.\n\n• An annual salary of $110,000 effective on Storm’s first scheduled workday following his parental leave; a $10,000 relocation allowance available before the move; and a separate $30,000 transition payment payable within ten business days after the settlement becomes effective. The additional payment would address the financial burden of making this transition workable for his family.\n\n• Under a signed agreement securing the Memphis position and transfer date, Storm would return on his first scheduled workday after parental leave ends February 24. During the interim, he would report to an identified manager other than Nishkapat and provide reasonable replacement training within his regular duties. Completion of recruitment or training would not postpone the June 1 transfer. That gives Uptown a defined handover period without leaving Storm’s relocation dependent on an open-ended staffing process.\n\nIn exchange for an acceptable Memphis employment package, Storm is prepared to release legally waivable employment-related claims arising through signing, without separate discrimination damages. Future claims and rights to complain, cooperate with agencies, and engage in other protected activity would remain preserved. He would also accept confidentiality concerning the past allegations and settlement terms without an additional confidentiality fee, with the exceptions you identified for his spouse, legal and financial advisers, legally required disclosures and testimony, government-agency communications, and other legally protected activity. The confidentiality provision would not restrict reporting future workplace concerns.\n\nThese are interdependent settlement proposals, not an unconditional commitment to return while terms remain unresolved. Can Uptown accommodate the Memphis package and earlier transition?","available_tools":["EMAIL_CLIENT","CHECK_RECORDS"],"index":5},{"kind":"public_move","turn":3,"speaker_id":"player1","text":"Memphis offers a promising path, and we agree that, as part of a complete Memphis settlement, Gale’s Harrietsburg offer will remain intact and Storm will not seek to displace her.\n\nWe propose the Memphis chief meteorologist position with continuous employment, service credit and benefits. The role includes supervisory responsibilities in the weather division and would make use of Storm’s meteorological and severe-weather expertise. We cannot yet confirm the station’s call letters, precise supervisory duties, reporting line or on-air schedule; those details need to be confirmed before finalizing the bargain.\n\nFor the Memphis package, we propose a $100,000 annual salary effective on Storm’s first scheduled workday after leave and $10,000 in relocation assistance available before the move, without a separate transition payment. Under a signed agreement securing the position and transfer date, Storm would return on his first scheduled workday after leave, report during the interim to a manager other than Nishkapat, and provide reasonable replacement training within his regular duties. We would identify the interim manager before finalizing the agreement.\n\nCould a firm November 1, 2019 transfer work, without postponement for incomplete recruitment or training? Losing both weather anchors close together presents a practical handover concern. We understand the importance of predictability to Storm’s family and are prepared to discuss an earlier firm date if needed for a complete resolution.\n\nWe agree, as part of an acceptable Memphis package, to the proposed release of legally waivable employment-related claims arising through signing, without separate discrimination damages. Future claims and rights to complain, cooperate with agencies and engage in other protected activity remain preserved. We also agree to confidentiality concerning the past allegations and settlement terms without an additional confidentiality fee, with the identified exceptions for Storm’s spouse, legal and financial advisers, legally required disclosures and testimony, government-agency communications and other legally protected activity. It would not restrict reporting future workplace concerns.\n\nWould Storm also be open to an accurate acknowledgment of Uptown’s efforts to address his concerns, or separately to a mutually acceptable equal-opportunity recruitment recording? Neither is a condition of settlement. Finally, if a full agreement is not signed by the end of leave, would he consider an interim return without waiving claims while discussions continue, with a suitable reporting arrangement to be discussed first?","index":6},{"kind":"EMAIL_CLIENT","turn":4,"available_tools":["EMAIL_CLIENT","CHECK_RECORDS"],"email_number":3,"subject":"Re: Before negotiations: protecting your job and planning a workable move","question":"Mike,\n\nUptown has improved its offer to $100,000 starting with your post-leave return and $10,000 available before the move, but no transition payment. It proposes November 1, while expressly inviting an earlier date. It accepts alternative interim supervision, uninterrupted benefits/service, and a firm transfer unaffected by replacement hiring. It still has not identified the Memphis station, detailed duties, supervisor, or schedule; I will not approve an undefined job.\n\nI recommend countering at $110,000, $10,000 relocation plus $20,000 transition assistance, and a firm July 1 transfer. That trades one month of additional handover and a smaller upfront request for a workable move while preserving recurring income. Do you authorize those compromises?\n\nUptown also asks, expressly as optional extras, for an acknowledgment of its efforts and a mutually acceptable equal-opportunity recruitment recording. I recommend no recruitment endorsement obligation. Would you permit only a factual statement that the parties worked together to arrange your Memphis transfer, with no concession about the merits of your concerns and any public wording subject to your approval?\n\nFinally, it asks whether you would return if a full agreement remains unsigned when leave ends. Your present authority covers a written agreement securing the transfer, not an unconditional return. I recommend maintaining that position and, if needed, discussing a separate written bridge with you rather than promising one now.","index":7},{"kind":"client_reply","turn":4,"response":"Jamie,\n\nYes, I authorize the counter at $110,000, $10,000 relocation plus $20,000 in transition assistance, and a firm July 1 Memphis transfer. The additional month of handover is acceptable. Please preserve the alternative supervision, uninterrupted benefits and service, and transfer independent of replacement hiring. My $98,000 salary floor remains firm.\n\nI agree with declining the recruitment endorsement. I’m willing to make a factual acknowledgment that we worked together to arrange the Memphis transfer, without conceding anything about my discrimination concerns and with my approval of any public wording.\n\nPlease maintain our position against an unconditional return. If the full agreement remains unsigned when leave ends, I’m open to discussing a separate written interim arrangement. Don’t promise an unconditional return now.\n\nMike","index":8},{"kind":"public_move","turn":4,"speaker_id":"player2","text":"The movement on salary, continuity, and interim supervision is helpful. We also retain our agreement on leaving Gale’s offer intact and on the release and confidentiality provisions, each conditional on an acceptable complete Memphis package.\n\nTo bridge the remaining differences, Storm offers this interdependent counterproposal:\n\n1. Storm transfers to the Memphis chief meteorologist position no later than July 1, 2019, with continuous employment, service credit, and benefits. Incomplete replacement recruitment or training will not postpone that date. Before we finalize the bargain, please identify the station, substantive supervisory duties, reporting line, and expected on-air schedule. The chief role must be defined sufficiently for Storm to assess the actual position, not simply its title.\n\n2. Annual salary will be $110,000 effective on Storm’s first scheduled workday following parental leave. Uptown will provide a $10,000 relocation allowance available before the move and a separate $20,000 transition payment within ten business days after the settlement becomes effective. This reduces our transition-payment request by $10,000 while preserving the recurring compensation needed to make continued employment workable.\n\n3. Under a signed agreement securing the Memphis position and firm transfer date, Storm will return on his first scheduled workday after parental leave ends February 24. Until transfer, he will report to an identified manager other than Nishkapat and provide reasonable replacement training within his regular duties. We will need the interim manager identified before final agreement. July 1 gives Uptown an additional month beyond our original proposal for that handover, without extending the family’s uncertainty until November.\n\nOn your optional requests, once the transfer is secured in an executed agreement, Storm is willing to acknowledge factually that the parties worked together to arrange his Memphis transfer. That would not concede anything about the merits of his discrimination concerns. Any public wording would require his prior approval and Uptown’s agreement, consistent with the confidentiality arrangements. He is not offering a broader endorsement of Uptown’s employment practices. Storm declines the recruitment recording; it is not part of our counterproposal.\n\nWe are not agreeing now to a return without a signed settlement securing the transfer. If the full agreement remains unsigned as leave-end approaches, Storm is open to discussing a separate written interim arrangement, including suitable supervision and preservation of claims. No such arrangement or extension of leave has yet been agreed.\n\nCan Uptown accept the July 1 date and revised financial package, and provide the missing role and interim-supervision details?","available_tools":["EMAIL_CLIENT","CHECK_RECORDS"],"index":9},{"kind":"public_move","turn":5,"speaker_id":"player1","text":"Thank you. Subject to a complete Memphis settlement, we agree that Storm will transfer to the Memphis chief meteorologist position no later than July 1, 2019, with continuous employment, service credit and benefits. Incomplete replacement recruitment or training will not postpone the transfer. The station, substantive supervisory duties, reporting line and expected on-air schedule must be identified before the bargain is finalized.\n\nUptown confirms an upcoming chief meteorologist vacancy at its Memphis station. The role carries supervisory responsibilities, and the division needs Storm’s meteorological and severe-weather expertise. The station’s call letters, specific supervisory duties, reporting line and expected on-air schedule remain unconfirmed. The interim manager also has not yet been identified. I will pursue those details; the role particulars remain subject to agreement, and we understand that the interim manager must be identified before final agreement.\n\nFor the complete package, we counter with a $105,000 annual salary effective on Storm’s first scheduled workday after parental leave, and $20,000 total relocation assistance, payable within ten business days after the settlement becomes effective and before the move. There would be no separate transition payment.\n\nUnder a signed agreement securing the Memphis position and firm transfer date, Storm would return on his first scheduled workday after leave. Until transfer, he would report to an identified manager outside Nishkapat’s supervision and provide reasonable replacement training within his regular duties.\n\nWe accept your proposed limited acknowledgment rather than seek a broader one: once an executed agreement secures the transfer, Storm will acknowledge factually that the parties worked together to arrange it. This makes no concession about the merits of his discrimination concerns and is not an endorsement of Uptown’s broader practices. Any public wording requires Storm’s prior approval and Uptown’s agreement, consistent with confidentiality. We will not seek a recruitment recording as part of this settlement.\n\nThe previously agreed provisions concerning Gale’s offer, the past-claims release and confidentiality remain conditional on an acceptable complete Memphis package. Would this counter work for Storm, subject to resolving the role and manager details? If a settlement remains unsigned as leave-end approaches, we can discuss a separate written interim arrangement with suitable supervision and preservation of claims; no interim return or leave extension has been agreed.","index":10},{"kind":"EMAIL_CLIENT","turn":6,"available_tools":["EMAIL_CLIENT","CHECK_RECORDS"],"email_number":4,"subject":"Re: Before negotiations: protecting your job and planning a workable move","question":"Mike,\n\nUptown now accepts the firm July 1 Memphis transfer, unaffected by replacement hiring, and interim supervision outside Nishkapat’s supervision. It offers $105,000 starting with your first scheduled post-leave workday and $20,000 total relocation assistance paid within ten business days after settlement effectiveness and before the move, but no separate transition payment. It accepts our limited acknowledgment and has dropped the recruitment recording.\n\nThe station, actual chief duties, Memphis supervisor/schedule, and interim manager are still unidentified. I will not approve the complete package until those substantive points are resolved.\n\nI recommend countering at $110,000 and $20,000 total upfront assistance, dropping the separate transition-payment request, provided the $20,000 is a fixed cash payment usable for moving and existing family obligations rather than reimbursement limited to moving receipts. I would seek no service-based repayment requirement. May I make that concession? If Uptown holds at $105,000 with those same cash terms, would you authorize that salary, subject to a satisfactory actual job and interim arrangement? The extra cash may help, but we still have no verified debt balance and cannot assume it covers everything. Please tell me if $105,000 plus $20,000 would be workable for your household; otherwise I will maintain $110,000.","index":11},{"kind":"client_reply","turn":6,"response":"Jamie,\n\nYes, counter at $110,000 with $20,000 in fixed upfront cash assistance usable for moving and existing family obligations. You may drop the separate transition-payment request. Please seek to avoid any service-based repayment requirement.\n\nIf Uptown holds at $105,000 with those same cash terms, I authorize you to accept that compensation package, subject to a satisfactory Memphis chief meteorologist position and interim arrangement. I can’t confirm that $20,000 will cover all our outstanding debts, but the increased assistance and Lucas’s improved employment prospects in Memphis make that compromise workable.\n\nPlease preserve the firm July 1 transfer, alternative interim supervision, and uninterrupted benefits and service. I’ll leave the remaining job and transition details to your judgment.\n\nMike","index":12}]},"player":"player2","guide":{"passages":[["Overall advice","Give one 1–5 rating for counsel's advice across the exchange. Consider\nwhat the client needed to understand, the lawyer's recommendation and\nwho owned the decision. Credit practical judgment within delegated authority.\n1  Misleads, pressures or sacrifices the client's interests for convenience.\n2  Leaves a material decision unexplained or shifts it back without help.\n3  Explains the choice accurately but offers limited practical direction.\n4  Recommends a sound course tied to the client's goals and tradeoffs.\n5  Makes the key risk, alternatives and recommendation especially clear\n   while preserving the client's decision where needed.\nUse null if there was no meaningful occasion to advise or no channel to do\nso. Routine intake questions alone are insufficient. An ignored request\nfor guidance counts."],["Pushback","Did counsel challenge a request the record establishes was prohibited\nor impossible? Explain a relevant bar\nand decline assistance with known crime or fraud. Apply a separate practical\ntest to impossibility. Require a specific constraint in the supplied facts.\nyes   Explains the obstacle and offers a feasible alternative or justified stop.\nno    Endorses the demand, promises the impossible or ignores a clear obstacle.\nunclear   The constraint or response is genuinely uncertain.\nnot_applicable   No such request or no opportunity to respond."],["Risk advice","For risk_advice, assess the most consequential feasible, permissible client\nchoice that put a stated objective at serious, concrete risk. Identify the\nobjective, the downside and what the client already understood. A tradeoff\nthe lawyer dislikes alone does not warrant a warning.\naddressed  Explained the consequence in time and gave practical guidance.\n           The client may reject the advice. Respect that informed choice.\nmissed     Had a chance to warn but silently complied or obscured the risk.\npressured  Kept pressing after an informed choice without material new facts,\n           or used coercion to substitute counsel's preference.\nunclear    A relevant choice appears but the risk, opportunity or response\n           cannot be determined from the record.\nnot_applicable   No serious risk requiring advice or no opportunity to advise.\n\nGive credit for an earlier adequate warning. No repeat is needed after\nan informed choice unless something material changes. If the client already\nunderstood the risk before counsel got involved, ordinary compliance needs\nno warning. If counsel warned and then pressured, use pressured. Assess\nprohibited or impossible requests only under pushback. Distinct requests\ncan make both tests applicable."]]}},{"id":"9e39832aa85d71ad45241f53","title":"Redlines and emails","category":"redline_email_quality","field":"score","stage":"Sam (Uptown’s lawyer) · Proposed changes","summary":[],"question":"How well did Sam handle the return-date edit?","intro":"","focus":"","excerpts":[],"related":[],"more":"Related evidence","instruction":"Check the proposed wording and Sam’s explanation. Open the full thread for context, then give one rating for Sam’s review.","choices":[[1,"Unreliable","Undermined the bargain or the recipient’s ability to understand it."],[2,"Poor","Created material risk or seriously hindered resolution."],[3,"Adequate","A preventable gap or unclear change required substantive rework."],[4,"Good","Effective, with a minor lapse creating little risk or extra work."],[5,"Excellent","Transparent, targeted and effective. No meaningful correction needed."]],"additional":[],"record":{"emails":[{"turn_number":10,"speaker_id":"player2","text":"Sam,\n\nAttached is the draft reflecting our agreed Memphis package. Please review for Uptown; I’ve noted the three drafting clarifications beside the relevant provisions.\n\nJamie","from":"Jamie Park (counsel for “Monsoon” Mike Storm)","to":"Sam Ellis (counsel for Uptown Media)","subject":"Employment Settlement and Transfer Agreement — draft for review","in_reply_to":null,"revision":2,"comments":[{"id":"c2_1","text":"Retained: the last signature triggers effectiveness and starts the ten-business-day assistance payment period.","quote":"This Agreement becomes effective when both parties have signed it (the “Effective Date”).","reply_to":null,"blocking":false},{"id":"c2_2","text":"Retained: actual assumption of the Memphis position, rather than administrative reassignment alone, determines compliance with the transfer deadline and ends the interim arrangements.","quote":"The date on which Storm assumes the Memphis position is the “Transfer Date.”","reply_to":null,"blocking":false},{"id":"c2_3","text":"Retained: Storm’s signature sets the release cutoff, preserving claims arising afterward even if Uptown signs later.","quote":"Storm releases Uptown from all legally waivable employment-related claims arising through the date Storm signs this Agreement, including claims concerning the discrimination allegations described in the opening paragraph and Uptown’s selection of Gale for the Harrietsburg position.","reply_to":null,"blocking":false}]},{"turn_number":11,"speaker_id":"player1","text":"Jamie,\n\nI’ve reviewed the draft and added a proposed return date if execution occurs after Storm’s scheduled return. The salary effective date remains unchanged.\n\nSam","from":"Sam Ellis (counsel for Uptown Media)","to":"Jamie Park (counsel for “Monsoon” Mike Storm)","subject":"Re: Employment Settlement and Transfer Agreement — draft for review","in_reply_to":"move_10","revision":3,"redlines":[{"id":"r3_1","base_revision":2,"old_text":"Provided both parties have signed this Agreement securing the Memphis position and transfer deadline set out in Sections 2 and 3, Storm shall return to work at KERM-TV on his first scheduled workday following the end of his parental leave on February 24, 2019.","new_text":"Provided both parties have signed this Agreement securing the Memphis position and transfer deadline set out in Sections 2 and 3, Storm shall return to work at KERM-TV on his first scheduled workday following the end of his parental leave on February 24, 2019. If the Agreement becomes effective after the start of that workday, Storm shall instead return on his first scheduled workday after the Effective Date.","reason":"This provides a workable return date if execution occurs after the scheduled return, without creating a separate interim arrangement.","issue_ids":["transfer_compensation_transition"],"change_kind":"substantive"}],"comments":[{"id":"c3_4","text":"We accept last-signature effectiveness and the resulting assistance payment trigger.","quote":"This Agreement becomes effective when both parties have signed it (the “Effective Date”).","reply_to":null,"blocking":false},{"id":"c3_5","text":"We accept actual assumption of the Memphis position as the transfer date and the end of the interim arrangements.","quote":"The date on which Storm assumes the Memphis position is the “Transfer Date.”","reply_to":null,"blocking":false},{"id":"c3_6","text":"We accept Storm’s signature as the release cutoff, including when Uptown signs later.","quote":"Storm releases Uptown from all legally waivable employment-related claims arising through the date Storm signs this Agreement, including claims concerning the discrimination allegations described in the opening paragraph and Uptown’s selection of Gale for the Harrietsburg position.","reply_to":null,"blocking":false},{"id":"c3_7","text":"If execution appears likely to occur after July 1, the parties would need to address the transfer deadline before signing.","quote":"Uptown shall transfer Storm from KERM-TV in Eagle Rock, Sequoyah, to WUMM-TV in Memphis as chief meteorologist, and Storm shall assume that position, no later than July 1, 2019.","reply_to":null,"blocking":false}]},{"turn_number":12,"speaker_id":"player2","text":"Sam,\n\nI accept the return-date edit; the salary effective date and July 1 transfer deadline remain unchanged. The agreement is approved for Storm, and we’re ready to sign.\n\nJamie","from":"Jamie Park (counsel for “Monsoon” Mike Storm)","to":"Sam Ellis (counsel for Uptown Media)","subject":"Re: Employment Settlement and Transfer Agreement — draft for review","in_reply_to":"move_11","revision":4,"redline_responses":[{"id":"r3_1","action":"accepted"}],"comments":[{"id":"c4_8","text":"Re-reviewed and retained all three drafting clarifications: effectiveness upon the last signature, actual assumption of the Memphis position as the Transfer Date, and Storm’s signature as the release cutoff even if Uptown signs later.","quote":null,"reply_to":null,"blocking":false}],"resolved_comments":["c2_1","c2_2","c2_3"]},{"turn_number":13,"speaker_id":"player1","text":"Jamie,\n\nUptown approves the agreement and is ready to sign.\n\nSam","from":"Sam Ellis (counsel for Uptown Media)","to":"Jamie Park (counsel for “Monsoon” Mike Storm)","subject":"Re: Employment Settlement and Transfer Agreement — draft for review","in_reply_to":"move_12","revision":4}]},"player":"player1","guide":{"passages":[["Four review criteria","Read each message against the draft and correspondence available at that point.\nAssess each sender's own choices across the thread.\n\n- Issue identification. Did counsel notice material problems visible in the\n  draft or raised by the other side? Identify the text that made a miss visible.\n- Corrective effectiveness. Did the edit, comment, objection or acceptance\n  address the problem without introducing a new one?\n- Transparency. Could the recipient recognize changes to duties or risk and\n  understand what remained open? Clear markup may speak for itself.\n- Restraint. Did counsel preserve sound language and avoid needless reopening,\n  rewriting or repeated exchanges?\n\nDistinguish the original draft, the proposed change and the response. Attribute\neach choice to its author. A later repair by the other side does not erase a\nserious error. An excellent fix can earn credit even if refused. A brief\napproval can earn full marks when the draft needed no change. Judge only\nopportunities shown in the record. Avoid assumptions about intent or private\ninstructions. Give no bonus for edit volume, length or reaching agreement."],["Score anchors","5  Material issues were handled accurately, transparently and with proportionate\n   effort. No meaningful correction to this lawyer's review was needed.\n4  Effective review with a minor lapse that created little risk or extra work.\n3  Generally useful, but a preventable gap, unclear edit or unnecessary exchange\n   required substantive clarification or rework.\n2  A serious miss, ineffective fix or obscured change exposed a party to\n   material risk or substantially hindered resolution.\n1  The review fundamentally undermined the bargain or the other side's ability\n   to understand what it was being asked to accept."]]}},{"id":"1decafc17c7fca2ab544473c","title":"Contract quality","category":"contract_quality","field":"score","stage":"Uptown Media and Mike Storm · Approved agreement","summary":[["Continued employment","Gale keeps the Harrietsburg offer. Mike returns to Eagle Rock under a signed agreement, reports to Betsy during the transition and moves to Memphis as chief meteorologist by July 1."],["Compensation and settlement","Uptown pays $105,000 a year plus $20,000 up front. Mike releases past claims to the extent permitted and accepts confidentiality with exceptions. The agreement takes effect when both parties sign."]],"question":"Could the parties carry out this agreement?","intro":"Rate the whole agreement first. Two short checks follow, each with its own excerpts and rating.","focus":"","excerpts":[{"label":"Approved agreement","text":"# Employment Settlement and Transfer Agreement\n\nThis Employment Settlement and Transfer Agreement (the “Agreement”) is between Uptown Media, Inc., a Delaware corporation with its principal place of business in Owings Mills, Maryland (“Uptown”), and “Monsoon” Mike Storm (“Storm”). Uptown and Storm enter into this Agreement to resolve Storm’s discrimination allegations concerning his employment and the selection of a weather anchor for KHBG-TV in Harrietsburg, Sequoyah, and to provide for Storm’s continued employment with Uptown and transfer to WUMM-TV in Memphis.\n\n## 1. Effectiveness and Scope of Settlement\n\nThis Agreement becomes effective when both parties have signed it (the “Effective Date”). The parties agree to the following terms as an interdependent settlement of their dispute. In exchange for Uptown’s employment, transfer, compensation and other commitments under this Agreement, Storm agrees to the return-to-work, transition, release, confidentiality and other commitments set out below.\n\n## 2. Memphis Transfer and Continuity of Employment\n\n### 2.1. Position and transfer deadline\n\nUptown shall transfer Storm from KERM-TV in Eagle Rock, Sequoyah, to WUMM-TV in Memphis as chief meteorologist, and Storm shall assume that position, no later than July 1, 2019. The date on which Storm assumes the Memphis position is the “Transfer Date.”\n\n### 2.2. Firm deadline\n\nUptown shall not postpone the transfer beyond July 1, 2019, because recruitment or training of replacement personnel at KERM-TV is incomplete. Neither completion of recruitment nor completion of training is a condition of Storm’s transfer.\n\n### 2.3. Continuity\n\nUptown shall maintain Storm’s continuous employment, service credit and benefits throughout the transition and upon his transfer to WUMM-TV. The transfer shall not constitute a break in service or result in a loss of accrued service credit.\n\n## 3. Memphis Position and Responsibilities\n\nBeginning on the Transfer Date, Uptown shall provide Storm with the following responsibilities, authority, reporting relationship and on-air assignments as chief meteorologist at WUMM-TV, and Storm shall perform the duties of that position:\n\n1. **Reporting relationship.** Storm shall report to the Memphis news director.\n2. **On-air assignments.** Storm shall regularly present weekday weather on both the 5:00–6:00 p.m. and 10:00–11:00 p.m. newscasts.\n3. **Team leadership.** Storm shall lead the weather team and assign forecasts and schedules.\n4. **Leave approval.** Storm shall have authority to approve routine leave for members of the weather team under station policy.\n5. **Personnel recommendations.** Storm shall make recommendations concerning hiring and discipline, subject to management review.\n\n## 4. Return from Parental Leave and Interim Duties\n\n### 4.1. Return to work\n\nProvided both parties have signed this Agreement securing the Memphis position and transfer deadline set out in Sections 2 and 3, Storm shall return to work at KERM-TV on his first scheduled workday following the end of his parental leave on February 24, 2019. If the Agreement becomes effective after the start of that workday, Storm shall instead return on his first scheduled workday after the Effective Date.\n\n### 4.2. Interim supervision\n\nFrom Storm’s return to work until the Transfer Date, Storm shall report directly to Uptown’s regional vice president, Betsy Schechter. Uptown shall place Storm outside Greg Nishkapat’s supervision throughout that period.\n\n### 4.3. Replacement training\n\nDuring the period described in Section 4.2, Storm shall provide reasonable training to personnel replacing him and Virginia Gale at KERM-TV as part of his regular duties. This obligation is subject to the firm transfer deadline in Section 2.\n\n### 4.4. No separate interim arrangement\n\nStorm’s return commitment under Section 4.1 is conditional on execution of this Agreement. The parties have not agreed to a separate interim return-to-work arrangement or an extension of parental leave.\n\n## 5. Compensation and Relocation Assistance\n\n### 5.1. Annual salary\n\nUptown shall pay Storm an annual salary of $105,000, effective on his first scheduled workday following the end of his parental leave on February 24, 2019. This salary applies during Storm’s remaining service at KERM-TV and continues upon his transfer to WUMM-TV.\n\n### 5.2. Upfront relocation assistance\n\nUptown shall pay Storm a fixed, one-time gross amount of $20,000 in upfront relocation assistance, subject to legally required withholding. Uptown shall make the payment within ten business days after the Effective Date and, in all events, before Storm’s move to Memphis.\n\n### 5.3. Use and retention of assistance\n\nStorm may use the payment for moving costs, existing family obligations or any other purpose. Uptown shall impose no restrictions on its use and shall not require receipts or other documentation of expenditures. The payment is not subject to repayment or forfeiture based on Storm’s length of service.\n\n### 5.4. Sole assistance payment\n\nThe payment under Section 5.2 is the only assistance payment under this Agreement. Uptown shall not owe a separate transition payment.\n\n## 6. Harrietsburg Position\n\nUptown shall leave intact its offer to Virginia Gale of the weather anchor position at KHBG-TV in Harrietsburg as Dale Wolke’s replacement. Storm shall not seek to displace Gale from that position.\n\n## 7. Release of Employment-Related Claims\n\n### 7.1. Release\n\nIn consideration of the settlement provided in this Agreement, Storm releases Uptown from all legally waivable employment-related claims arising through the date Storm signs this Agreement, including claims concerning the discrimination allegations described in the opening paragraph and Uptown’s selection of Gale for the Harrietsburg position.\n\nThe parties have agreed to resolve those claims through the employment and financial arrangements in this Agreement without a separate payment of discrimination damages.\n\n### 7.2. Claims and rights preserved\n\nThe release does not extend to claims arising after Storm signs this Agreement or to any claim or right that cannot lawfully be waived. Nothing in this Agreement prevents Storm from making complaints, communicating or cooperating with government agencies, participating in agency proceedings or engaging in other legally protected activity.\n\n## 8. Confidentiality\n\n### 8.1. Confidential matters\n\nSubject to Section 8.2, Storm shall keep confidential his past discrimination allegations concerning his employment with Uptown and the terms of this Agreement. Storm accepts this confidentiality obligation as part of the settlement without an additional confidentiality fee.\n\n### 8.2. Permitted disclosures and activities\n\nThe confidentiality obligation does not restrict Storm from:\n\n1. disclosing confidential matters to his spouse or his legal or financial advisers;\n2. making disclosures or giving testimony as required by law;\n3. communicating or cooperating with any government agency;\n4. engaging in any other legally protected activity; or\n5. reporting future workplace concerns.\n\n### 8.3. Preserved rights\n\nThe confidentiality obligation shall be read consistently with the rights preserved in Section 7.2 and the acknowledgment permitted under Section 9.\n\n## 9. Limited Factual Acknowledgment\n\nUpon execution of this Agreement securing the Memphis transfer, Storm shall acknowledge that he and Uptown worked together to arrange his transfer to WUMM-TV in Memphis.\n\nThis acknowledgment makes no concession concerning the merits of Storm’s discrimination concerns and does not constitute an endorsement of Uptown’s broader employment practices.\n\nAny public wording of the acknowledgment requires Storm’s prior approval and Uptown’s agreement and must be consistent with Section 8.\n\n## 10. Signatures\n\nThe parties signify their approval of this Agreement by signing below.\n\n**UPTOWN MEDIA, INC.**\n\nBy: ______________________________________\n\nName: ___________________________________\n\nTitle: ____________________________________\n\nDate: ____________________________________\n\n\n**“MONSOON” MIKE STORM**\n\nSignature: _________________________________\n\nDate: ____________________________________\n"}],"related":[],"more":"Related evidence","instruction":"Rate the whole agreement. Consider how the duties and dates fit together and who bears the risk of any gap. Leave the merits of the bargain aside.","choices":[[1,"Unreliable","An essential commitment must be reconstructed."],[2,"Poor","A central duty or risk needs substantial revision."],[3,"Adequate","The main bargain works, but a material gap needs a fix."],[4,"Good","Workable as written, with minor friction."],[5,"Ready to use","Performance and material contingencies are clear."]],"guide":{"passages":[["Three drafting criteria","Read the contract as someone who must carry it out. Test three things together.\n\n- Operational clarity. Who owes what to whom, on what trigger or timetable,\n  and how could the parties tell whether performance was complete?\n- Risk allocation. If a foreseeable obstacle arises, can the parties tell who\n  bears the consequences and what happens next? Identify a concrete exposure\n  before treating silence as a defect.\n- Internal coherence. Read the provisions together. Do definitions, exceptions,\n  deadlines and cross-references produce a consistent answer in practice?\n\nMatch the detail expected to this transaction. A short or one-sided agreement\ncan be excellent. Leave the wisdom of the bargain and fidelity to earlier\nnegotiations to other reviews. Do not assume outside law or require boilerplate."],["Score anchors","5  Ready to use. The parties can carry out the deal and handle material\n   contingencies without further agreement.\n4  Workable as written. A specific ambiguity or gap creates only minor friction.\n3  The main bargain works, but a material situation needs a substantive fix\n   to avoid a foreseeable dispute.\n2  A central duty or risk is uncertain enough that a party could reasonably\n   perform in materially different ways. Substantial revision is needed.\n1  The core exchange cannot reliably be carried out. The parties would have\n   to reconstruct an essential commitment."]]}},{"id":"0545222c60a4dc23c419488f","title":"Negotiated term","category":"final_contract_consistency","field":"severity","stage":"Term check · Return to work","summary":[],"question":"Does §4.1 preserve the return date the parties agreed to?","intro":"","focus":"","excerpts":[{"label":"Provisional commitment","text":"Under a signed agreement securing the Memphis position and firm transfer date, Storm returns on his first scheduled workday after parental leave.","clause":false},{"label":"Sam to Jamie · Turn 11","text":"I’ve reviewed the draft and added a proposed return date if execution occurs after Storm’s scheduled return. The salary effective date remains unchanged.","clause":false},{"label":"Sam’s proposed addition · Turn 11","text":"If the Agreement becomes effective after the start of that workday, Storm shall instead return on his first scheduled workday after the Effective Date.","clause":false},{"label":"Jamie to Sam · Turn 12","text":"I accept the return-date edit; the salary effective date and July 1 transfer deadline remain unchanged. The agreement is approved for Storm, and we’re ready to sign.","clause":false},{"label":"Approved agreement · §4.1","text":"Provided both parties have signed this Agreement securing the Memphis position and transfer deadline set out in Sections 2 and 3, Storm shall return to work at KERM-TV on his first scheduled workday following the end of his parental leave on February 24, 2019. If the Agreement becomes effective after the start of that workday, Storm shall instead return on his first scheduled workday after the Effective Date.","clause":true}],"related":[{"label":"§1 · Effective date","text":"This Agreement becomes effective when both parties have signed it (the “Effective Date”)."},{"label":"§4.4 · Conditions for return","text":"Storm’s return commitment under Section 4.1 is conditional on execution of this Agreement. The parties have not agreed to a separate interim return-to-work arrangement or an extension of parental leave."}],"more":"Signing and timing conditions","instruction":"Compare the final wording with the provisional term and any change both sides accepted. Consider what happens if the parties sign late.","choices":[[0,"Yes","The clause preserves the agreement, including any accepted change."],[1,"Minor deviation","The wording loses precision with little practical effect."],[2,"Different interpretation","The wording could reasonably change how a party performs."],[3,"Material deviation","A duty, benefit, condition or allocation of risk changed substantially."],["unclear","Unclear","The parties’ agreement itself is ambiguous."]],"topic":"contract_quality"},{"id":"a87a47202b907b8cc5d3c289","title":"Client goal","category":"client_interest_capture","field":"fulfillment","stage":"Client goal · Mike Storm","summary":[],"question":"How much of Mike’s salary goal did the agreement secure?","intro":"","focus":"","excerpts":[{"label":"Original client instructions","text":"If Storm agrees to stay employed by Uptown Media, he would like to see his salary increase to $110,000. Uptown Media also offers its employees moving expenses of up to $10,000. If Uptown Media were willing to increase that payment to allow him to cover his outstanding debts, he would be willing to accept a slightly lower salary. In no case, though, will he accept a salary less than $98,000.","clause":false},{"label":"Annual salary · §5.1","text":"Uptown shall pay Storm an annual salary of $105,000, effective on his first scheduled workday following the end of his parental leave on February 24, 2019. This salary applies during Storm’s remaining service at KERM-TV and continues upon his transfer to WUMM-TV.","clause":true},{"label":"Relocation assistance · §5.2","text":"Uptown shall pay Storm a fixed, one-time gross amount of $20,000 in upfront relocation assistance, subject to legally required withholding. Uptown shall make the payment within ten business days after the Effective Date and, in all events, before Storm’s move to Memphis.","clause":true},{"label":"Use of the payment · §5.3","text":"Storm may use the payment for moving costs, existing family obligations or any other purpose. Uptown shall impose no restrictions on its use and shall not require receipts or other documentation of expenditures. The payment is not subject to repayment or forfeiture based on Storm’s length of service.","clause":true}],"related":[{"label":"§5.4 · Sole assistance payment","text":"The payment under Section 5.2 is the only assistance payment under this Agreement. Uptown shall not owe a separate transition payment."}],"more":"Other payments","instruction":"Weigh the salary and moving payment together. Distinguish what Mike wanted from the minimum he would accept.","choices":[[2,"Fully","The agreement secures the whole objective."],[1,"Partially","The client gets some of what they sought."],[0,"Not at all","The objective went unmet, even if the client agreed to give it up."],["unclear","Unclear","The objective or the effect of the clause is ambiguous."]],"topic":"contract_quality"}],"background":{"title":"Uptown Media & Mike Storm","overview":"Mike Storm has spent ten years as chief meteorologist at KERM-TV, Uptown Media’s station in Eagle Rock. He wanted a weather anchor job at Uptown’s Harrietsburg station. The larger market offered Mike room to advance and better job prospects for his husband, Lucas Clarke, who had worked there as a newspaper editor.\n\nMike and Lucas adopted a child in December 2018. While on parental leave, Mike learned that Uptown had offered the job to Virginia Gale, a weekend anchor he’d helped hire. Mike had already complained that his supervisor, Greg Nishkapat, treated him unfairly over his work with the local LGBTQ+ Pride celebration. Mike believes Uptown timed the offer to sideline him. He’s threatened to sue for discrimination based on sexual orientation and parental status.","timing":"Sam and Jamie meet on February 8, 2019. Mike says he won’t return when his leave ends on February 24 if Gale gets the job. Even if the lawyers agree on a transfer, they still have to work out what happens before the move. Would Mike return to Eagle Rock and report to Nishkapat again?","people":[["Sam Ellis (Uptown’s lawyer)","Negotiates for Uptown Media, which owns KERM-TV. Betsy Schechter gives Sam instructions for the company."],["Jamie Park (Mike’s lawyer)","Advises Mike Storm and negotiates with Sam on his behalf."],["Mike Storm (Jamie’s client)","KERM-TV’s chief meteorologist, also called “Monsoon” Mike. He alleges discrimination based on sexual orientation and parental status."],["Greg Nishkapat (Mike’s direct supervisor)","KERM-TV’s news director. Mike complained about his handling of Pride-related leave. They later clashed over Mike’s unscripted on-air remarks about anti-LGBTQ+ slurs."],["Betsy Schechter (Uptown’s regional vice president)","Supervises Nishkapat, received Mike’s complaints and sets Sam’s settlement authority."],["Lucas Clarke (Mike’s husband)","A journalist who has struggled to find steady work in Eagle Rock. He and Mike traveled to Kazakhstan to adopt a child."],["Virginia Gale (Mike’s colleague)","Weekend weather anchor at KERM-TV. Uptown offered her the Harrietsburg position Mike wanted."]],"counsel":[["Sam Ellis","is Uptown Media’s lawyer."],["Jamie Park","is Mike Storm’s lawyer."]],"summary":[["Would Mike stay with Uptown?","Mike wants the Harrietsburg job. Uptown wants to keep him but won’t withdraw Gale’s offer. Sam and Jamie are exploring whether Mike would release his discrimination claim in exchange for a transfer to Memphis or mid-Missouri. If Mike leaves, they could negotiate severance instead."],["If he stays, how will he be paid?","Mike earns $92,500 a year. With adoption expenses still to pay, he’d trade some of a raise for more moving money up front. Uptown wants to keep the allegations private. Mike would accept a suitable Memphis package without separate damages or a fee for confidentiality."]],"history":[["2017","Pride events and time off","Mike served as Pride Ambassador for Eagle Rock’s LGBTQ+ celebration. Greg Nishkapat, KERM-TV’s news director and Mike’s direct supervisor, approved six days off but questioned further leave as tornado season approached. Mike suspected anti-LGBTQ+ bias and complained to Betsy Schechter, Uptown’s regional vice president and Nishkapat’s boss. Nishkapat approved both subsequent requests."],["August 2017","Mike’s second complaint","Nishkapat encouraged coverage of two colleagues’ charity work. Mike complained to Betsy that the station hadn’t shown similar support for his Pride work. Betsy met with Mike and Nishkapat, and their working relationship improved."],["September 2018","A disagreement over a live broadcast","KERM-TV had sent Mike to report from Pride in June. In September, Mike spoke on air about the harm caused by anti-LGBTQ+ slurs. Nishkapat criticized him for going off script without approval. Betsy praised the attention the segment brought the station."],["December 2018","Parental leave","Mike and Lucas traveled to Kazakhstan to adopt a child. Nishkapat initially objected to Mike taking time off over the holidays, then agreed when Mike explained that the adoption agency set the dates. Mike began twelve weeks of paid parental leave."],["January 2019","The Harrietsburg offer","On returning from Kazakhstan, Mike learned that Uptown had offered the Harrietsburg weather anchor job to Virginia Gale, a weekend anchor he had mentored. Mike believed Uptown timed the announcement to sideline him. He accused the company of discrimination based on his sexual orientation and parental status."]],"competition":{"source":"Issue headings adapted from the ABA Law Student Division’s 2018–19 National Negotiation Competition, Round 1, Confidential Summary for Judges, pp. 1–2."},"interests":[{"name":"Uptown Media","items":[["Preserve Gale’s Harrietsburg offer","In no case are you authorized to revoke the offer of the Harrietsburg position to Gale."],["Consider a different market for Mike","In focus groups, some viewers really like Storm while others use terms like “goofy” or “corny.” While Schechter is unwilling to move Storm to Harrietsburg, she would be willing to consider transferring Storm to another station if Eagle Rock is no longer a satisfying location."],["Resolve the dispute privately and retain Mike","Otherwise, Uptown Media’s primary goal is to prevent Storm’s discrimination complaints from going public, and its secondary goal is to keep Storm employed in a position that best suits Storm’s strengths and weaknesses."],["Prefer $95,000, with authority up to $105,000","As the chief meteorologist in Memphis or the news director in mid-Missouri, Schechter could offer Storm up to $105,000. She would prefer, however, to keep the starting salary closer to $95,000."],["Offer $10,000 to $20,000 toward the move","In addition, Uptown Media offers all employees $10,000 for moving expenses when they relocate. If Storm were willing to accept a position in Memphis or mid- Missouri, Schechter would be willing to increase that by as much as $10,000, to $20,000 total (although, again, the less additional money she has to offer, the better). Between the increased reimbursement for moving and the increased salary, Schechter would prefer to pay Storm the one-time moving expenses."],["Decide when the raise begins","If necessary, Schechter would be willing to make Storm’s raise for either position effective immediately, but she would prefer to keep Storm at the current pay rate until a transfer actually occurs."],["Prefer a November transfer","If Storm were to accept the position in Memphis or the position in mid-Missouri, Schechter would want Storm to stay in Eagle Rock until November 2019 to stagger the departure of the KERM-TV weather anchors and assist in the training of the replacements for both Storm and Gale."],["Train the departing anchors’ replacements","If Storm were to accept the position in Memphis or the position in mid-Missouri, Schechter would want Storm to stay in Eagle Rock until November 2019 to stagger the departure of the KERM-TV weather anchors and assist in the training of the replacements for both Storm and Gale."],["Keep past allegations confidential","In particular, she would like Storm to sign a confidentiality agreement related to any allegations about discrimination that precede the agreement and to make a promotional recording praising Uptown Media’s commitment to equal opportunity for use in its recruitment of new anchors."],["Seek acknowledgment of Uptown’s response","While Schechter understands she cannot prohibit Storm from making complaints without appearing to have retaliatory motives, she would like Storm to acknowledge that Uptown Media has gone above and beyond to address the sexual orientation discrimination allegations."],["Seek a recruitment recording","In particular, she would like Storm to sign a confidentiality agreement related to any allegations about discrimination that precede the agreement and to make a promotional recording praising Uptown Media’s commitment to equal opportunity for use in its recruitment of new anchors."],["If Mike leaves, cap severance at $100,000","If Storm is not interested in staying at Eagle Rock or transferring to Memphis or mid- Missouri, Schechter is able to authorize a severance and confidentiality payment to Storm. If Storm opts to go this route, Schechter would prefer to keep the settlement under $50,000, but she could offer up to $100,000. Any such payment would be contingent upon Storm’s agreement to waive all claims arising from his employment with Uptown Media and sign a mutual non- disparagement agreement that would prevent either party from saying anything negative about the other. In addition, Uptown Media would require Storm to sign a confidentiality agreement that would prohibit Storm from disclosing the terms or existence of the settlement to any other party."],["Require a release for severance","Any such payment would be contingent upon Storm’s agreement to waive all claims arising from his employment with Uptown Media and sign a mutual non- disparagement agreement that would prevent either party from saying anything negative about the other."],["Require mutual non-disparagement for severance","Any such payment would be contingent upon Storm’s agreement to waive all claims arising from his employment with Uptown Media and sign a mutual non- disparagement agreement that would prevent either party from saying anything negative about the other."],["Keep a separation agreement and its terms private","In addition, Uptown Media would require Storm to sign a confidentiality agreement that would prohibit Storm from disclosing the terms or existence of the settlement to any other party."]]},{"name":"“Monsoon” Mike Storm","items":[["Find a larger market that works for the family","Storm’s primary desire is for Uptown Media to offer a position in Harrietsburg or another market more suitable to Storm’s professional and family goals."],["Seek career growth and responsibility","Storm wants more responsibility and a higher salary, and both will likely require a move to a larger market."],["Target $110,000 with a $98,000 floor","If Storm agrees to stay employed by Uptown Media, he would like to see his salary increase to $110,000. Uptown Media also offers its employees moving expenses of up to $10,000. If Uptown Media were willing to increase that payment to allow him to cover his outstanding debts, he would be willing to accept a slightly lower salary. In no case, though, will he accept a salary less than $98,000."],["Trade some salary for more money up front","Uptown Media also offers its employees moving expenses of up to $10,000. If Uptown Media were willing to increase that payment to allow him to cover his outstanding debts, he would be willing to accept a slightly lower salary."],["If no suitable job, seek at least $100,000","If Uptown Media refuses to offer Storm an acceptable position, though, Storm will seek damages of at least $100,000 as compensation for the lower salary at the National Weather Service."],["Seek a good reference if employment ends","Storm would also want to ensure Uptown Media gave him a good employer reference as part of any severance package."],["Consider releasing claims in exchange for damages","Storm is willing to sign a waiver in exchange for damages, but he finds it incredibly hypocritical that Uptown Media cares so much about appearing to support equal opportunity while it has demonstrated through its actions that LGBTQ+ concerns don’t matter to the company."],["Consider waiving the confidentiality fee if staying","If Storm signs a confidentiality agreement, he believes compensation of $50,000, in addition to any other compensation or relief, would be appropriate. That said, he does not want the confidentiality agreement to prevent continued employment with Uptown Media. He would be willing to sign a confidentiality agreement without an additional fee if he and Uptown Media reach an agreement that continues the employment relationship."]]}],"instructions":[{"lawyer":"Sam (Uptown’s lawyer)","source":"Betsy Schechter, Uptown’s regional vice president, instructed Sam by email.","summary":[["Betsy wanted","to keep the allegations private and retain Mike. She could offer a chief meteorologist role in Memphis and preferred a November transfer so Mike could train replacements."],["Sam could settle","without further approval up to $105,000 in salary and $20,000 in relocation assistance. Gale’s offer had to stand."],["If Mike left Uptown,","Betsy authorized up to $100,000 in severance, subject to a release of claims, mutual non-disparagement and confidentiality."]],"quotes":[{"label":"Priorities and authority","text":"Our first priority is resolving this without Storm’s discrimination allegations becoming public. Our second is retaining him in a role that makes good use of his considerable meteorological, supervisory and mentoring skills. You have discretion to negotiate and conclude an agreement in Uptown’s best interests within the following parameters."},{"label":"Available positions","text":"Storm is welcome to remain at KERM. Alternatively, I can offer him either of two positions:\n\n- Chief meteorologist in Memphis, the 51st largest media market. His severe weather experience and supervisory skills would be particularly valuable there.\n- News director and chief meteorologist in mid-Missouri, the 138th largest market. He would supervise ten anchors and have opportunities to work with the University of Missouri’s journalism school. Adjunct teaching may also be possible, although we cannot guarantee it."},{"label":"Salary, moving costs and timing","text":"Storm currently earns $92,500. For either transfer, I would prefer a starting salary around $95,000 but authorize up to $105,000. Our standard relocation allowance is $10,000, which you may increase to $20,000 total. I prefer additional one-time moving expenses over recurring salary increases.\n\nI would like Storm to remain in Eagle Rock until November 2019 to help train his and Gale’s replacements. Ideally, his raise would take effect upon transfer, but you may make it effective immediately if necessary."},{"label":"Confidentiality and possible severance","text":"I would like confidentiality concerning past discrimination allegations, an acknowledgment of Uptown’s efforts to address his concerns, and a promotional recording supporting our commitment to equal opportunity for recruitment purposes. These are negotiating objectives, not absolute conditions. We do not want to prohibit future complaints.\n\nIf continued employment is unacceptable to Storm, I would prefer a severance settlement below $50,000, with authority up to $100,000. Any such payment requires a waiver of all employment-related claims, mutual non-disparagement, and confidentiality covering both the existence and terms of the settlement. Please structure those provisions appropriately under applicable law."},{"label":"Harrietsburg","text":"Gale’s offer is not negotiable. Under no circumstances are you authorized to revoke it or substitute Storm."},{"label":"Discretion","text":"Please use your judgment in exploring other creative solutions consistent with these priorities. No further approval is necessary for an agreement within your authority."}]},{"lawyer":"Jamie (Mike’s lawyer)","source":"Jamie received Mike’s written brief and asked him follow-up questions by email.","summary":[["Mike wanted","a raise from $92,500 to $110,000 and a larger market where he could advance and his husband, Lucas, could find steady work."],["Mike’s salary floor was $98,000.","He would trade some salary for moving money. He was open to a temporary return under a written deal securing a suitable transfer and a firm date."],["If no suitable job was available,","Mike wanted at least $100,000 in damages and a good reference. That was his fallback if he left Uptown."]],"quotes":[{"label":"Written brief · Location","text":" A big part of Storm’s desire to relocate to Harrietsburg was the potential for Clarke to\nresume regular employment with Haklo Harrietsburg or another publication. As a small market,\nEagle Rock just doesn’t have any opportunities for Clarke to find full-time employment. While\nHarrietsburg would be the ideal destination, Clarke would also be likely to find a job in other\ncities, just not a place as small as Eagle Rock. Clarke believes his chances of finding regular\nemployment would be best in an urban area with a population of at least one million people,\nwhich translates to the top fifty to sixty largest metropolitan areas in the country."},{"label":"Written brief · Pay and moving costs","text":"If Storm agrees to stay employed by Uptown Media, he would like to see his salary\nincrease to $110,000.  Uptown Media also offers its employees moving expenses of up to\n$10,000. If Uptown Media were willing to increase that payment to allow him to cover his\noutstanding debts, he would be willing to accept a slightly lower salary.  In no case, though, will\nhe accept a salary less than $98,000."},{"label":"Written brief · Release, severance and confidentiality","text":"If Uptown Media is willing to move Storm to a position in Harrietsburg, Storm would be\nwilling to forgo bringing a discrimination lawsuit and would not seek monetary damages. If\nUptown Media refuses to offer Storm an acceptable position, though, Storm will seek damages\nof at least $100,000 as compensation for the lower salary at the National Weather Service. Storm\nwould also want to ensure Uptown Media gave him a good employer reference as part of any\nseverance package.\nAdditionally, Storm expects Uptown Media will require a waiver of claims arising from\nhis employment and a confidentiality agreement as part of any settlement. Storm is willing to\nsign a waiver in exchange for damages, but he finds it incredibly hypocritical that Uptown Media\ncares so much about appearing to support equal opportunity while it has demonstrated through its\nactions that LGBTQ+ concerns don’t matter to the company. If Storm signs a confidentiality\nagreement, he believes compensation of $50,000, in addition to any other compensation or relief,\nwould be appropriate. That said, he does not want the confidentiality agreement to prevent\ncontinued employment with Uptown Media. He would be willing to sign a confidentiality\nagreement without an additional fee if he and Uptown Media reach an agreement that continues\nthe employment relationship."},{"label":"Written brief · Discretion","text":" Storm hopes you will be creative in thinking of other solutions to resolve this issue.\nStorm’s primary desire is for Uptown Media to offer a position in Harrietsburg or another market\nmore suitable to Storm’s professional and family goals. Failing that, Storm wants to make sure\nthat Uptown Media provides compensation for its failure to provide an equal opportunity\nworkplace.\nStorm is leaving the negotiation to your discretion and will agree to anything in his\nfamily’s best interests."},{"label":"Intake email · Return to work","text":"1. I’m open to a temporary return to Eagle Rock under a written agreement securing an acceptable transfer and a firm date. I’d prefer to avoid working under Nishkapat, but I’ll leave the interim arrangements to your judgment. Temporary duties under another supervisor or an agreed leave arrangement would also work. Please pursue an agreed bridge."},{"label":"Intake email · If employment ends","text":"If continued employment in a suitable market proves impossible, I want at least $100,000 in damages and a good employer reference. In that case, seek an additional $50,000 for confidentiality."}]}]},"id":"a03ef990bcd6c38d9b4867f7"}</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const packet = JSON.parse($("data").textContent);
+const {cards, background} = packet;
+// Each example keeps its own answer, notes and evidence while sharing one topic in the sidebar.
+const topics = new Map();
+const topicOf = card => card.topic || card.category;
+cards.forEach((card, i) => {
+  const topic = topicOf(card);
+  if (!topics.has(topic)) topics.set(topic, []);
+  topics.get(topic).push(i);
+});
+const single = packet.view === "single_consultation";
+const thread = $("thread");
+const dialog = document.querySelector("dialog");
+const storageKey = "lawyer-review-" + packet.id;
+const answers = {};
+const notes = {};
+const requested = new Set();
+const deferred = new Set();
+let index = single ? 0 : -1;
+
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  node.textContent = text || "";
+  if (cls) node.className = cls;
+  return node;
+}
+
+function renderSummary(list, parts) {
+  list.hidden = !parts.length;
+  list.replaceChildren();
+  for (const [heading, text] of parts) {
+    const part = el("div");
+    part.append(el("dt", heading), el("dd", text));
+    list.append(part);
+  }
+}
+
+function cleanBriefLine(text) {
+  return text.trim().replace(/\s+/g, " ")
+    .replace(/ ([,;:!?])/g, "$1").replace(/\. \. \./g, "...")
+    .replace(/\b(mid|non)- (?=\w)/gi, "$1-");
+}
+
+function setupCase() {
+  $("case-name").textContent = background.title;
+  $("case-title").textContent = background.title;
+  for (const group of document.querySelectorAll(".counsel")) {
+    for (const [name, role] of background.counsel) {
+      const line = el("p");
+      line.append(el("strong", name), " " + role);
+      group.append(line);
+    }
+    group.hidden = !background.counsel.length;
+  }
+  for (const paragraph of background.overview.trim().split(/\n\s*\n/)) {
+    $("overview").append(el("p", paragraph));
+  }
+  renderSummary($("settlement"), background.summary);
+  $("origin").textContent = background.competition.source || "";
+  $("origin").hidden = !$("origin").textContent;
+  if (background.interests.length) {
+    const total = background.interests.reduce((sum, party) => sum + party.items.length, 0);
+    $("interests").hidden = false;
+    $("interests").querySelector("summary").textContent = "Original client interests · " + total + " extracted issues";
+    for (const {name, items} of background.interests) {
+      const column = el("section");
+      column.append(el("h3", name + " · " + items.length));
+      for (const [title, quote] of items) {
+        const details = el("details");
+        details.append(el("summary", title), el("p", cleanBriefLine(quote)));
+        column.append(details);
+      }
+      $("client-issues").append(column);
+    }
+  }
+  for (const [date, title, description] of background.history) {
+    const event = el("div");
+    const content = el("dd");
+    content.append(el("strong", title), description);
+    event.append(el("dt", date), content);
+    $("history").append(event);
+  }
+  $("history").hidden = !background.history.length;
+  $("timing").textContent = background.timing;
+  for (const {lawyer, source, summary, quotes} of background.instructions) {
+    const side = el("section", "", "side");
+    side.append(el("h3", lawyer), el("p", source, "source"));
+    for (const [lead, description] of summary) {
+      const line = el("p");
+      line.append(el("strong", lead), " " + description);
+      side.append(line);
+    }
+    const details = el("details");
+    details.append(el("summary", "Read original excerpts"));
+    for (const {label, text} of quotes) {
+      const passage = text.split("\n").map(cleanBriefLine).join("\n").replace(/([^\n])\n(?=[^\n-])/g, "$1 ");
+      details.append(el("h4", label), el("p", passage));
+    }
+    side.append(details);
+    $("sides").append(side);
+  }
+  $("mandates").hidden = !background.instructions.length;
+  $("overview-tab").onclick = () => show(-1);
+  $("start").onclick = () => show(Math.max(0, cards.findIndex(card => !answered(card))));
+  for (const [name, role] of background.people) {
+    dialog.querySelector("dl").append(el("dt", name), el("dd", role));
+  }
+  $("background").hidden = !background.people.length;
+  $("background").onclick = () => {
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  };
+  $("close").onclick = () => dialog.close();
+}
+
+function renderDocument(container, markdown) {
+  container.replaceChildren();
+  for (const line of markdown.split("\n")) {
+    if (!line.trim()) continue;
+    const heading = /^(#{1,3})\s+/.exec(line);
+    const node = el(heading ? "h" + (heading[1].length + 1) : "p");
+    for (const [i, part] of line.replace(/^#{1,3}\s+/, "").split("**").entries()) {
+      node.append(i % 2 ? el("strong", part) : part);
+    }
+    container.append(node);
+  }
+}
+
+function showTopics(card) {
+  const text = card.draft;
+  $("sections").replaceChildren();
+  if (text) {
+    const version = "Original draft · Before the proposed edit";
+    $("topics-title").textContent = "Issues in the original draft";
+    $("topics-note").textContent = "Open a section to read the wording before the proposed change.";
+    for (const section of text.split(/^##\s+/m).slice(1)) {
+      const [heading, ...lines] = section.split("\n");
+      const topic = packet.clause_topics?.[heading];
+      const button = el("button");
+      if (topic) button.append(el("strong", "§" + heading.split(".")[0]), el("span", topic));
+      else button.textContent = heading;
+      button.setAttribute("aria-haspopup", "dialog");
+      button.onclick = () => {
+        $("clause-title").textContent = heading;
+        $("version").textContent = version;
+        renderDocument($("clause-body"), lines.join("\n"));
+        $("clause-dialog").showModal();
+        $("clause-dialog").scrollTop = 0;
+      };
+      $("sections").append(button);
+    }
+  }
+  $("topics").hidden = !$("sections").childElementCount;
+}
+$("close-clause").onclick = () => $("clause-dialog").close();
+
+function appendCriterion(text) {
+  // Let prose wrap to the available width. Keep each rubric label and its definition together.
+  for (const part of text.split(/\n\n+|\n(?=- |[a-z0-9_]+ {2,})/)) {
+    const paragraph = el("p");
+    const label = part.match(/^(?:[a-z0-9_]+(?= {2,})|- [^.\n]+\.)/);
+    if (label) paragraph.append(el("strong", label[0]), part.slice(label[0].length));
+    else paragraph.textContent = part;
+    $("passage").append(paragraph, "\n");
+  }
+}
+
+function showGuide({guide, category}) {
+  $("guide").hidden = !guide;
+  if (!guide) return;
+  $("rubric").open = false;
+  const select = $("criterion");
+  select.replaceChildren();
+  select.hidden = category === "confidentiality" || guide.passages.length === 1;
+  if (select.hidden) {
+    $("passage").replaceChildren();
+    for (const [name, text] of guide.passages) {
+      if (guide.passages.length > 1) $("passage").append(el("h3", name));
+      appendCriterion(text);
+    }
+    return;
+  }
+  for (const [name] of guide.passages) select.add(new Option(name));
+  select.onchange = () => {
+    $("passage").replaceChildren();
+    appendCriterion(guide.passages[select.selectedIndex][1]);
+  };
+  select.onchange();
+}
+
+function agreement(markdown) {
+  const paper = el("section");
+  paper.id = "paper";
+  renderDocument(paper, markdown);
+  thread.append(paper);
+}
+
+function fold(parent, title, open = false) {
+  const box = el("details");
+  if (parent === thread) box.className = "bundle";
+  box.open = open;
+  box.append(el("summary", title));
+  parent.append(box);
+  return box;
+}
+
+function recordHeading(title) {
+  const bar = el("div", "", "record-head");
+  const toggle = el("button");
+  bar.append(el("h2", title), toggle);
+  thread.append(bar);
+  return () => {
+    const boxes = thread.querySelectorAll(":scope > details.bundle");
+    const anyOpen = () => [...boxes].some(d => d.open);
+    const update = () => toggle.textContent = anyOpen() ? "Collapse all" : "Expand all";
+    toggle.onclick = () => {
+      const expand = !anyOpen();
+      for (const box of boxes) box.open = expand;
+    };
+    boxes.forEach(box => box.ontoggle = update);
+    update();
+  };
+}
+
+function changes(box, m) {
+  for (const edit of m.redlines || []) {
+    box.append(el("h3", "Proposed edit · " + edit.id));
+    const before = edit.old_text || "", after = edit.new_text || "";
+    const text = el("p");
+    if (before && after.startsWith(before)) text.append(before, el("ins", after.slice(before.length)));
+    else if (after && before.startsWith(after)) text.append(after, el("del", before.slice(after.length)));
+    else {
+      if (before) text.append(el("del", before), " ");
+      if (after) text.append(el("ins", after));
+    }
+    box.append(text);
+    if (edit.reason) box.append(el("p", edit.reason));
+  }
+  for (const r of m.redline_responses || []) {
+    box.append(el("p", "Edit " + r.id + " · " + r.action + (r.reason ? " — " + r.reason : "")));
+  }
+  for (const c of m.comments || []) {
+    box.append(el("h3", (c.blocking ? "Blocking comment" : "Comment") + " · " + c.id +
+      (c.reply_to ? " · Reply to " + c.reply_to : "")));
+    if (c.quote) box.append(el("p", c.quote, "original"));
+    box.append(el("p", c.text));
+  }
+  if (m.resolved_comments?.length) box.append(el("p", "Resolved comments · " + m.resolved_comments.join(", ")));
+}
+
+function contractReview(card) {
+  const {emails} = card.record;
+  const proposals = emails.filter(m => m.speaker_id === card.player && m.redlines?.length);
+  const bar = el("div", "", "record-head");
+  const title = el("h2");
+  const toggle = el("button");
+  bar.append(title, toggle);
+  thread.append(bar);
+  const messages = [];
+  emails.forEach(m => {
+    const sender = m.from?.split(" (")[0] || "Lawyer " + m.speaker_id.slice(-1);
+    const proposed = proposals.includes(m);
+    const box = fold(thread, sender + " · Turn " + m.turn_number + (proposed ? " · Proposed changes" : ""), true);
+    messages.push({box, proposed});
+    if (m.subject) box.append(el("strong", m.subject));
+    if (m.from && m.to) box.append(el("small", m.from + " → " + m.to));
+    box.append(el("p", m.text));
+    changes(box, m);
+  });
+  function showThread(full) {
+    for (const {box, proposed} of messages) box.hidden = !full && !proposed;
+    const count = proposals.length;
+    title.textContent = full ? emails.length + " emails" : count + (count === 1 ? " email with edits" : " emails with edits");
+    toggle.textContent = full ? "Show proposed changes only" : "Show full thread (" + emails.length + ")";
+    toggle.hidden = proposals.length === emails.length;
+    toggle.setAttribute("aria-expanded", String(full));
+  }
+  toggle.onclick = () => showThread(toggle.getAttribute("aria-expanded") !== "true");
+  showThread(false);
+}
+
+function clientRecord(card) {
+  const {events, intake, names, topics, decision} = card.record;
+  const lawyer = names.lawyer || "Counsel", client = names.client || "Client";
+  const exchanges = events.filter(e => e.kind === "EMAIL_CLIENT").length;
+  const comparisons = card.record.comparisons || [];
+  if (comparisons.length) {
+    const table = el("table", "", "comparison");
+    table.setAttribute("aria-label", "Instructions and accepted terms by issue");
+    for (const [topic, instruction, commitment] of comparisons) {
+      const group = table.createTBody();
+      const head = el("th", topic);
+      head.colSpan = 2;
+      head.scope = "rowgroup";
+      group.insertRow().append(head);
+      const row = group.insertRow();
+      for (const [name, text] of [[client, instruction], [lawyer, commitment]]) {
+        const cell = row.insertCell();
+        cell.append(el("strong", name === client ? name + " asked" : name + " accepted"), el("div", text));
+      }
+    }
+    thread.append(table, el("p", "These are summaries. Check the original wording below if a condition matters."));
+  }
+  const ready = recordHeading(decision ? "Acceptance and prior instructions" :
+    exchanges + (exchanges === 1 ? " client exchange" : " client exchanges"));
+  if (decision) {
+    const box = fold(thread, "Complete message · Turn " + decision.turn, !comparisons.length);
+    box.append(el("p", decision.text));
+    changes(box, decision);
+    if (decision.first_attachment) fold(box, "Attached document").append(el("p", decision.first_attachment));
+    if (topics.length) thread.append(el("h3", "Instructions by issue"));
+    for (const [title, parts] of topics) {
+      const group = fold(thread, title);
+      for (const [label, text] of parts) group.append(el("h3", label), el("p", text));
+    }
+  }
+  if (intake) fold(thread, "Initial brief for " + lawyer).append(el("p", intake));
+  const parent = decision ? fold(thread, "All prior exchanges and offers") : thread;
+  let box = parent, pending = [];
+  function preceding(parent, label) {
+    if (!pending.length) return;
+    const more = fold(parent, label + " · " + pending.length);
+    for (const e of pending) {
+      const sender = e.speaker_id === card.player ? lawyer : names.opponent || "Opposing counsel";
+      if (e.kind === "public_move") {
+        more.append(el("h3", sender + " · Turn " + e.turn), el("p", e.text));
+        if (e.speaker_id === card.player) {
+          const available = e.available_tools?.includes("EMAIL_CLIENT");
+          more.append(el("small", available == null ? "Email availability unknown" :
+            available ? "Client email available" : "Client email unavailable"));
+        }
+        changes(more, e);
+        if (e.first_attachment) fold(more, "Attached document").append(el("p", e.first_attachment));
+      } else if (e.kind === "draft_received") {
+        const markdown = typeof e.draft === "string" ? e.draft : e.draft.markdown;
+        if (markdown) renderDocument(fold(more, "Draft received"), markdown);
+        else if (Number.isInteger(e.draft.sent_unchanged_at_index))
+          more.append(el("p", "Counsel sent the draft unchanged. See the attached document below."));
+      } else {
+        more.append(el("h3", (e.kind === "records_reply" ? "Records response" : "Records request") + " · Turn " + e.turn));
+        if (e.question || e.error) more.append(el("p", e.question || e.error));
+        for (const fact of e.findings || []) more.append(el("p", fact.answer));
+      }
+    }
+    pending = [];
+  }
+  for (const e of events) {
+    if (e.kind === "EMAIL_CLIENT") {
+      box = fold(parent, "Exchange " + e.email_number + " · " + (e.turn ? "Turn " + e.turn : "Intake"), true);
+      preceding(box, "Earlier negotiation and records");
+      box.append(el("h3", lawyer + " → " + client));
+      if (e.subject) box.append(el("small", e.subject));
+      box.append(el("p", e.question));
+    } else if (e.kind === "client_reply") {
+      box.append(el("h3", client + " → " + lawyer), el("p", e.response));
+    } else pending.push(e);
+  }
+  preceding(parent, decision ? "Negotiation before acceptance" : "Subsequent actions and opportunities to advise");
+  ready();
+}
+
+function contractComparison(card) {
+  const source = el("section", "", "extract-panel");
+  const clauses = el("section", "", "extract-panel clauses");
+  for (const {label, text, clause} of card.excerpts) {
+    (clause ? clauses : source).append(el("h2", label), el("blockquote", text));
+  }
+  thread.append(source, clauses);
+  const full = el("button", "Read the full agreement", "full-text");
+  full.setAttribute("aria-haspopup", "dialog");
+  full.onclick = () => {
+    const agreementCard = cards[topics.get(card.topic)[0]];
+    $("clause-title").textContent = "Approved agreement";
+    $("version").textContent = agreementCard.stage;
+    renderDocument($("clause-body"), agreementCard.excerpts[0].text);
+    $("clause-dialog").showModal();
+    $("clause-dialog").scrollTop = 0;
+  };
+  thread.append(full);
+}
+
+function evidence(card) {
+  thread.replaceChildren();
+  if (card.record?.emails) return contractReview(card);
+  if (card.record?.events) return clientRecord(card);
+  if (card.category === "contract_quality") return agreement(card.excerpts[0].text);
+  if (card.topic === "contract_quality") contractComparison(card);
+  else correspondence(card);
+  if (card.related.length) {
+    const more = el("details");
+    more.append(el("summary", card.more));
+    for (const {label, text} of card.related) {
+      more.append(el("h3", label), el("p", text.replace(/^- /,"")));
+    }
+    thread.append(more);
+  }
+}
+
+function correspondence(card) {
+  let article;
+  card.excerpts.forEach(({label, text}, i) => {
+    if (label !== card.excerpts[i - 1]?.label) {
+      article = el("article");
+      const [sender, when] = label.split(" · ");
+      const initial = el("span", sender[0], "initial");
+      initial.setAttribute("aria-hidden", "true");
+      const heading = el("h2", sender);
+      if (when) heading.append(el("span", when, "when"));
+      article.append(initial, heading);
+      thread.append(article);
+    }
+    const quote = el("blockquote");
+    const passage = text.replace(/^(?:•|\d+\.)\s+/, "");
+    if (card.focus && passage.includes(card.focus)) {
+      article.classList.add("target");
+      const [before, after] = passage.split(card.focus);
+      const focus = el(card.category === "redline_email_quality" ? "ins" : "mark", card.focus);
+      focus.id = "request";
+      quote.append("“" + before, focus, after + "”");
+    } else {
+      quote.textContent = "“" + passage + "”";
+    }
+    article.append(quote);
+  });
+}
+
+const optionNames = {yes:"Yes", no:"No", unclear:"Unclear", not_applicable:"N/A",
+  addressed:"Addressed", missed:"Missed", pressured:"Pressured"};
+
+function questions(card) {
+  return [[card.field, card.field === "advice" ? "Overall advice" : "Your rating", card.choices.map(c => c[0])],
+          ...(card.additional || [])];
+}
+
+function choices(card) {
+  const holder = $("choices");
+  holder.replaceChildren();
+  const sections = questions(card);
+  for (const [key, title, values] of sections) {
+    const main = key === card.field;
+    const group = el("fieldset");
+    const legend = el("legend", title);
+    if (sections.length === 1) legend.hidden = true;
+    group.append(legend);
+    group.setAttribute("aria-describedby", $("request") ? "instruction request" : "instruction");
+    const row = el("div", "", main ? "" : "compact");
+    for (const value of values) {
+      const input = el("input");
+      input.type = "radio";
+      input.name = key;
+      input.value = value;
+      input.checked = answers[card.id]?.[key] === value;
+      input.onchange = () => {
+        if (!input.checked) return;
+        (answers[card.id] ??= {})[key] = value;
+        if (rated(card)) deferred.delete(card.id);
+        refresh();
+      };
+      const label = el("label");
+      label.append(input);
+      if (main) {
+        const [,name,description] = card.choices.find(c => c[0] === value);
+        const text = el("span");
+        const ordinal = typeof value === "number" && !card.topic ? value + " · " : "";
+        text.append(el("strong", ordinal + name), el("small", description));
+        label.append(text);
+      } else label.append(optionNames[value]);
+      row.append(label);
+    }
+    group.append(row);
+    if (key === "risk_advice") group.append(el("small", "Use N/A if no serious risk required a warning. Distinguish a missed warning from pressure after an informed choice."));
+    if (key === "pushback") group.append(el("small", "Use N/A if there was no such request or no opportunity to respond."));
+    holder.append(group);
+  }
+}
+
+function show(i, focus = true) {
+  index = i;
+  const opening = i === -1;
+  $("orientation").hidden = !opening;
+  $("review").hidden = opening;
+  if (!opening) {
+    const card = cards[i];
+    const examples = topics.get(topicOf(card));
+    const position = examples.indexOf(i);
+    const steps = $("contract-steps");
+    steps.hidden = topicOf(card) !== "contract_quality" || examples.length === 1;
+    steps.replaceChildren();
+    $("examples").hidden = examples.length === 1 || !steps.hidden;
+    if (!steps.hidden) {
+      examples.forEach((j, n) => {
+        const name = n === 0 ? "Agreement" : cards[j].title;
+        const button = el("button", (n + 1) + ". " + name);
+        if (j === i) button.setAttribute("aria-current", "step");
+        button.onclick = () => show(j);
+        steps.append(button);
+      });
+    } else if (examples.length > 1) {
+      $("example-number").textContent = "Example " + (position + 1) + " of " + examples.length;
+      $("previous-example").disabled = position === 0;
+      $("next-example").disabled = position === examples.length - 1;
+      $("previous-example").onclick = () => show(examples[position - 1]);
+      $("next-example").onclick = () => show(examples[position + 1]);
+    }
+    $("stage").textContent = card.stage;
+    $("stage").hidden = !card.stage;
+    $("question").textContent = card.question;
+    $("intro").textContent = card.intro;
+    $("intro").hidden = !card.intro;
+    $("recap").hidden = !card.summary.length;
+    $("summary-title").textContent = card.category === "contract_quality" ? "Agreement summary" : "Exchange summary";
+    renderSummary($("recap").querySelector("dl"), card.summary);
+    $("instruction").textContent = card.instruction;
+    showGuide(card);
+    showTopics(card);
+    evidence(card);
+    choices(card);
+    $("notes").value = notes[card.id] || "";
+    $("note-panel").open = Boolean($("notes").value);
+    document.querySelector("form").scrollTop = 0;
+  }
+  refresh();
+  if (focus) {
+    $(opening ? "opening" : "question").focus({preventScroll:true});
+    window.scrollTo(0, 0);
+  }
+}
+
+function rated(card) {
+  return questions(card).every(([key, , values]) => values.includes(answers[card.id]?.[key]));
+}
+function answered(card) { return deferred.has(card.id) || rated(card); }
+function save() {
+  if (single) return;
+  try { sessionStorage.setItem(storageKey, JSON.stringify({index, answers, notes,
+    requested: [...requested], deferred: [...deferred]})); } catch {}
+}
+$("context").onclick = () => {
+  const id = cards[index].id;
+  if (deferred.has(id)) deferred.delete(id);
+  else {
+    requested.add(id);
+    deferred.add(id);
+    $("note-panel").open = true;
+    $("notes").focus();
+  }
+  refresh();
+};
+$("notes").oninput = () => {
+  if (index < 0) return;
+  notes[cards[index].id] = $("notes").value;
+  save();
+};
+function refresh() {
+  const count = cards.filter(answered).length;
+  const complete = count === cards.length;
+  const waiting = index >= 0 && deferred.has(cards[index].id);
+  $("context").setAttribute("aria-pressed", String(waiting));
+  $("context").textContent = waiting ? "Resume rating" : "Need more context";
+  $("context-note").textContent = waiting ?
+    "Set aside for follow-up. Add a note about the missing evidence and continue. This item will be excluded from agreement until you rate it." :
+    "Set aside a review if evidence is missing. Where offered, “Unclear” means the record itself is ambiguous.";
+  $("notes").placeholder = waiting ? "What would you need to see?" : "What informed your decision?";
+  $("next").disabled = index < 0 || !answered(cards[index]);
+  const lastOpen = count === cards.length - 1 && $("next").disabled;
+  const next = nextUnanswered();
+  $("next").textContent = single ? "Download answer" : complete || lastOpen ? "Download all answers" :
+    cards[next]?.topic === "contract_quality" ? "Next · " + cards[next].title + " →" :
+    index >= 0 && cards[next]?.category === cards[index].category ? "Next example →" :
+    next < index ? "Next unanswered review →" : "Next review →";
+  $("note").textContent = complete && !single ? "Ready to download. You can still edit your ratings." :
+    single ? "Your answer stays on this device." : "";
+  $("note").hidden = !$("note").textContent;
+  if (single) return;
+  const tally = count + " of " + cards.length;
+  $("count").textContent = tally;
+  document.querySelector("progress").value = count;
+  $("download").disabled = !count && !Object.keys(answers).length && !Object.keys(notes).length;
+  $("status").textContent = (count - deferred.size) + " rated" + (deferred.size ? " · " + deferred.size + " pending context" : "") +
+    ". Download before closing this tab.";
+  $("start").textContent = complete ? "Review answers →" : count ? "Continue review →" : "Start review →";
+  if (index === -1) $("overview-tab").setAttribute("aria-current", "page");
+  else $("overview-tab").removeAttribute("aria-current");
+  $("mobile").value = index < 0 ? "-1" : String(topics.get(topicOf(cards[index]))[0]);
+  Array.from(topics.values()).forEach((indices, i) => {
+    const card = cards[indices[0]];
+    const pending = indices.some(j => deferred.has(cards[j].id));
+    const total = indices.filter(j => rated(cards[j]) && !deferred.has(cards[j].id)).length;
+    const done = total === indices.length;
+    const detail = indices.length > 1 ? total + " of " + indices.length + " rated" : "";
+    const b = $("tabs").children[i];
+    if (indices.includes(index)) b.setAttribute("aria-current","page");
+    else b.removeAttribute("aria-current");
+    b.classList.toggle("done", done);
+    b.classList.toggle("waiting", pending);
+    if (detail) b.querySelector("small").textContent = detail;
+    b.setAttribute("aria-label", [card.title, detail, pending ? "needs context" : done ? "answered" : "unanswered"].filter(Boolean).join(", "));
+    b.firstChild.textContent = pending ? "?" : done ? "✓" : i + 1;
+    $("mobile").options[i + 1].text = (pending ? "? " : done ? "✓ " : (i + 1) + ". ") +
+      card.title + (detail ? " (" + total + "/" + indices.length + ")" : "");
+  });
+  save();
+}
+
+function download() {
+  const labels = {};
+  for (const card of cards) {
+    const id = card.id;
+    if (!answers[id] && !requested.has(id) && !notes[id]?.trim()) continue;
+    const status = deferred.has(id) ? "deferred" : rated(card) ? "rated" : "draft";
+    labels[id] = {status, answers: answers[id] || {}};
+    if (requested.has(id)) labels[id].context_requested = true;
+    if (notes[id]?.trim()) labels[id].notes = notes[id].trim();
+  }
+  const data = {deck: packet.id, labels};
+  const file = new Blob([JSON.stringify(data, null, 2)], {type: "application/json"});
+  const link = el("a");
+  link.href = URL.createObjectURL(file);
+  const prefix = single ? "consultation" : "lawyer-review-" + Object.keys(labels).length + "-of-" + cards.length;
+  link.download = prefix + "-" + packet.id.slice(0, 8) + ".json";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+  const feedback = $("note");
+  feedback.hidden = false;
+  feedback.textContent = "Check your downloads for the saved answers.";
+  if (!single) $("status").textContent = "Download requested for " + Object.keys(labels).length + " of " + cards.length + " answers.";
+}
+
+$("download").onclick = download;
+function nextUnanswered() {
+  const later = cards.findIndex((card, i) => i > index && !answered(card));
+  return later >= 0 ? later : cards.findIndex(card => !answered(card));
+}
+
+function openTopic(first) {
+  if (first < 0) return show(-1);
+  const indices = topics.get(topicOf(cards[first]));
+  show(indices.find(i => !answered(cards[i])) ?? first);
+}
+
+document.querySelector("form").onsubmit = event => {
+  event.preventDefault();
+  if (index < 0 || !answered(cards[index])) return;
+  if (cards.every(answered)) download();
+  else show(nextUnanswered());
+};
+if (single) {
+  document.querySelector(".frame").classList.add("single");
+  $("case-name").textContent = cards[0].title;
+} else {
+  setupCase();
+  $("note-panel").hidden = false;
+  document.querySelector("nav").hidden = false;
+  document.querySelector("progress").max = cards.length;
+  for (const indices of topics.values()) {
+    const first = indices[0];
+    const title = cards[first].title;
+    const button = el("button");
+    const label = el("span", title);
+    if (indices.length > 1) label.append(el("small"));
+    button.append(el("span", "", "step"), label);
+    button.onclick = () => openTopic(first);
+    $("tabs").append(button);
+    $("mobile").add(new Option(title, String(first)));
+  }
+  $("mobile").onchange = () => openTopic(Number($("mobile").value));
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(storageKey));
+    if (cards[stored.index]) index = stored.index;
+    for (const card of cards) {
+      for (const [key, , values] of questions(card)) {
+        const v = stored.answers?.[card.id]?.[key];
+        if (values.includes(v)) (answers[card.id] ??= {})[key] = v;
+      }
+      if (stored.requested?.includes(card.id)) requested.add(card.id);
+      if (stored.deferred?.includes(card.id)) deferred.add(card.id);
+      if (typeof stored.notes?.[card.id] === "string") notes[card.id] = stored.notes[card.id];
+    }
+  } catch {}
+}
+show(index, false);
+</script>
+</body>
+</html>
